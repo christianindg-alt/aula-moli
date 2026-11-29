@@ -3678,7 +3678,29 @@ const Pres = (() => {
   .pr-pop{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.5)}.pr-pop form{background:#fff;border:3px solid #2b2547;border-radius:16px;padding:16px;width:min(92%,440px);display:flex;flex-direction:column;gap:8px;font:700 14px system-ui}
   .pr-pop input{border:2px solid #cbd5e1;border-radius:10px;padding:9px;font:600 14px system-ui}.pr-pop .r{display:flex;gap:8px;justify-content:flex-end}.pr-pop button{border:2px solid #2b2547;border-radius:10px;padding:7px 14px;font:800 14px system-ui;cursor:pointer;background:#f8fafc}
   #sheet{overflow:clip}
-  .pr-tb .cvb{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff}
+  /* ---- vista más bonita del proyector ---- */
+  .pr{background:linear-gradient(180deg,#f3f6ff,#e7edfb)}
+  .pr-tb{background:rgba(255,255,255,.96);border-bottom:0;box-shadow:0 3px 14px rgba(43,37,71,.10);padding:9px 12px;gap:6px;position:relative;z-index:2}
+  .pr-tb button,.pr-tb label.b{border:0;border-radius:999px;background:#f1f4fa;color:#334155;box-shadow:inset 0 0 0 1px #e2e8f0;padding:7px 13px;font:700 13px "Trebuchet MS",system-ui;transition:background .15s,color .15s,transform .1s,box-shadow .15s}
+  .pr-tb button:hover{background:#fff1e6;color:#c2410c;box-shadow:inset 0 0 0 1px #fed7aa}
+  .pr-tb button:active{transform:scale(.95);box-shadow:inset 0 0 0 1px #fed7aa}
+  .pr-tb .go{background:linear-gradient(180deg,#ffb15c,#ff7a2f);color:#fff;box-shadow:0 3px 0 #c2410c,0 6px 14px rgba(255,122,47,.35);padding:7px 16px}
+  .pr-tb .go:hover{background:linear-gradient(180deg,#ffbf75,#ff8a45);color:#fff}
+  .pr-tb input[type=color]{width:30px;height:30px;border:0;border-radius:50%;padding:0;background:none;box-shadow:0 0 0 2px #fff,0 0 0 3px #cbd5e1;cursor:pointer;overflow:hidden}
+  .pr-tb input[type=color]::-webkit-color-swatch-wrapper{padding:0}.pr-tb input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+  .pr-rail{background:#e9eef9;border-right:1px solid #dbe3f3;gap:10px;padding:10px}
+  .pr-th{border:2px solid transparent;border-radius:9px;box-shadow:0 2px 8px rgba(30,41,59,.14);transition:transform .15s}.pr-th:hover{transform:translateY(-2px)}
+  .pr-th.on{border-color:#ff7a2f;box-shadow:0 0 0 3px rgba(255,122,47,.25),0 2px 8px rgba(30,41,59,.14)}.pr-th b{color:#ff7a2f}
+  .pr-stage{border-radius:8px;box-shadow:0 14px 36px rgba(30,41,59,.22)}
+  .pr-hint{color:#a5b4fc}
+  .pr-nav{background:rgba(255,255,255,.96);border-top:0;box-shadow:0 -3px 14px rgba(43,37,71,.08);gap:14px}
+  .pr-nav button{border:0;color:#fff;background:linear-gradient(180deg,#ffb15c,#ff7a2f);box-shadow:0 3px 0 #c2410c;width:40px;height:40px}
+  .pr-nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #c2410c}
+  .pr-nav span{color:#1e3a8a;font-weight:900}
+  .pr.play .pr-nav{pointer-events:none}.pr.play .pr-nav button{pointer-events:auto}
+  .pr.play.emb .pr-nav{top:0;bottom:auto;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+  .pr.emb .pr-e.v{outline:2px dashed #7d2ae8;outline-offset:2px}.pr.emb .pr-n{font-size:12px}
+  .pr-tb .cvb,.pr-tb .cvb:hover{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff;box-shadow:0 3px 10px rgba(125,42,232,.3)}.pr-tb .cvb:hover{filter:brightness(1.1)}
   .cv-box{background:#fff;border:3px solid #2b2547;border-radius:16px;padding:16px;width:min(92%,460px);max-height:90%;display:flex;flex-direction:column;gap:8px;font:600 14px system-ui;color:#1e293b;box-sizing:border-box}
   .cv-box.wide{width:min(96%,900px);height:90%}.cv-box ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.cv-box p{margin:0}.cv-box .er{color:#dc2626}.cv-box .mini{font-size:12px;color:#64748b}
   .cv-box form{display:flex;flex-direction:column;gap:8px;border:0;padding:0;width:auto;border-radius:0}.cv-box .r{display:flex;gap:8px;justify-content:flex-end}.cv-box .ok{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff}.cv-box .big{padding:12px;font-size:16px}
@@ -3704,6 +3726,9 @@ const Pres = (() => {
     if (!s.el.length && !present) stage.insertAdjacentHTML('beforeend', '<div class="pr-hint">Diapositiva en blanco<br>Usa los botones de arriba para agregar texto, imagen o video</div>');
     el.querySelector('.pr-n').textContent = (D.i + 1) + ' / ' + D.s.length;
     el.querySelectorAll('.cvx').forEach(b => b.hidden = !(s.cv && CANVA_SERVIDOR));   // ✏️/🔄 sólo en diapositivas que vienen de Canva
+    const emb = s.el.some(x => x.t === 'vid' && x.k === 'if' && /canva\.com/.test(x.src));   // un diseño de Canva pegado como enlace: trae sus propias páginas
+    el.classList.toggle('emb', emb);
+    if (emb) el.querySelector('.pr-n').textContent += ' · las páginas del diseño se pasan con las flechas de Canva';
     el.querySelectorAll('[data-cv]').forEach(b => { b.disabled = (+b.dataset.cv < 0 && D.i === 0) || (+b.dataset.cv > 0 && D.i === D.s.length - 1); });
     const rail = el.querySelector('.pr-rail'); rail.innerHTML = D.s.map((q, k) => { const t = q.el.find(z => z.t === 'txt'); return `<div class="pr-th${k === D.i ? ' on' : ''}" data-th="${k}" style="background:${q.bg}">${t ? esc(t.txt.slice(0, 40)) : ''}<b>${k + 1}</b></div>`; }).join('');
   }
