@@ -6,7 +6,8 @@
 <title>Aula de Molí</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: none; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
-  canvas { display: block; }
+  canvas { display: block; filter: saturate(1.18) contrast(1.07) brightness(.98); }   /* toque de color de videojuego */
+  body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(25,12,40,.38) 100%); }   /* viñeteado */
   #toast { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; display: none; z-index: 6; text-align: center; max-width: 86vw; }
   #tourBar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: none; align-items: center; gap: 12px; z-index: 30; }
   #tourBar button { width: 58px; height: 58px; border-radius: 50%; border: 0; background: linear-gradient(180deg, #ffb15c, #ff7a2f); color: #fff; font-size: 24px; font-weight: 900; box-shadow: 0 5px 0 #c2410c, 0 10px 22px rgba(0,0,0,.35); }
@@ -82,6 +83,87 @@
   #fsBtn { position: fixed; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 62px); z-index: 24; border: 3px solid #2b2547; border-radius: 14px; background: #fff; color: #2b2547; font: 900 22px/1 system-ui; padding: 7px 11px; box-shadow: 0 4px 0 #2b2547; cursor: pointer; }
   body.open #fsBtn { opacity: 0; pointer-events: none; } body.alumno #fsBtn { right: max(12px, env(safe-area-inset-right)); }
   body.alumno #rcBtn, body.alumno #corchoEd { display: none !important; }
+  /* ---- 🤖 Molí dibujado y animado ---- */
+  .moli-svg { overflow: visible; display: block; }
+  .moli3d-slot { width: 100%; aspect-ratio: 320 / 380; } .moli3d-slot canvas.moli3d { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+  .pr-peek .moli3d-slot { height: 100%; width: auto; aspect-ratio: 320 / 380; margin-left: auto; }
+  .moli-svg .m-all { animation: mFlota 2.6s ease-in-out infinite; transform-origin: 60px 150px; }
+  .moli-svg .m-arm { transform: rotate(var(--r)); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .moli-svg.pose-wave .m-arm.r { animation: mSaluda 1s ease-in-out infinite; }
+  .moli-svg.pose-cheer .m-all { animation: mSalta .7s cubic-bezier(.3,0,.5,1) infinite alternate; }
+  .moli-svg.pose-cheer .m-arm { animation: mCelebra .35s ease-in-out infinite alternate; }
+  .moli-svg .m-flag { animation: mBandera 1.1s ease-in-out infinite; } .moli-svg .m-flag.r { animation-delay: -.55s; }
+  .moli-svg .m-cloth { animation: mTela .5s ease-in-out infinite alternate; }
+  .moli-svg .m-eyes { animation: mParpadea 4s infinite; transform-origin: 60px 50px; }
+  .moli-svg .m-sh { animation: mSombra 2.6s ease-in-out infinite; transform-origin: 60px 156px; }
+  @keyframes mFlota { 50% { transform: translateY(-6px); } }
+  @keyframes mSombra { 50% { transform: scaleX(.82); opacity: .7; } }
+  @keyframes mSaluda { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-120deg); } }
+  @keyframes mSalta { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+  @keyframes mCelebra { from { transform: rotate(var(--r)); } to { transform: rotate(calc(var(--r) * .8)); } }
+  @keyframes mBandera { 50% { transform: rotate(6deg); } }
+  @keyframes mTela { to { transform: skewY(-7deg) scaleX(.94); } }
+  @keyframes mParpadea { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  /* ---- formularios y menú de ➕ Agregar con Molí ---- */
+  .pr-pop { animation: agFondo .3s ease-out; }
+  .pr-pop.conmoli { gap: 0; }
+  .pr-pop .pm-moli { position: relative; width: min(30%, 230px); align-self: center; margin-right: -14px; z-index: 2; animation: agMoliEntra .75s cubic-bezier(.2,1.4,.4,1) both; }
+  .pr-pop .pm-bubble { position: absolute; right: 18%; bottom: 96%; width: max-content; max-width: min(250px, 30vw); background: #fff; color: #1e293b; border-radius: 16px; padding: 10px 13px; font: 800 13px/1.35 "Trebuchet MS", system-ui; box-shadow: 0 4px 0 var(--c, #2b2547), 0 10px 22px rgba(0,0,0,.2); border: 3px solid var(--c, #2b2547); animation: agBurbuja .5s .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .pr-pop .pm-bubble::after { content: ''; position: absolute; right: 22px; bottom: -11px; border: 9px solid transparent; border-top-color: var(--c, #2b2547); border-bottom: 0; }
+  .pr-pop form { animation: agForm .55s .1s cubic-bezier(.2,1.3,.4,1) both; border-top: 7px solid var(--c, #2b2547) !important; }
+  .pr-pop form > b:first-child { color: var(--c, #1e293b); font-size: 18px; }
+  .pr-pop form > * { animation: agSube .45s cubic-bezier(.2,1.2,.4,1) both; } .pr-pop form > *:nth-child(2) { animation-delay: .2s; } .pr-pop form > *:nth-child(3) { animation-delay: .26s; } .pr-pop form > *:nth-child(4) { animation-delay: .32s; } .pr-pop form > *:nth-child(5) { animation-delay: .38s; } .pr-pop form > *:nth-child(6) { animation-delay: .44s; } .pr-pop form > *:nth-child(n+7) { animation-delay: .5s; }
+  .pr-pop .reco { align-self: flex-start; border: 2px dashed var(--c) !important; background: #fff !important; color: var(--c); font: 800 13px "Trebuchet MS", system-ui !important; border-radius: 999px !important; padding: 6px 12px !important; animation: agPulso 1.6s 1s ease-in-out infinite !important; }
+  .pr-pop .gq { border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: #f8fafc; }
+  .pr-pop .gq .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .pr-pop .gq .ab input:first-child { border-color: #fca5a5; } .pr-pop .gq .ab input:last-child { border-color: #93c5fd; }
+  .pr-pop .gq .ok { display: flex; gap: 12px; font: 700 13px system-ui; align-items: center; } .pr-pop .gq .ok label { display: flex; gap: 4px; align-items: center; color: #334155; }
+  .pr-pop.ag .ag-hd { gap: 10px; } .pr-pop.ag .ag-hd .moli-svg { width: 62px; margin: -18px 0 -8px; } .pr-pop.ag .ag-hd b { flex: 1; }
+  .pr-pop.ag .ag-box { animation: agForm .5s cubic-bezier(.2,1.3,.4,1) both; }
+  .pr-pop.ag .ag-grid button { animation: agCarta .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--i) * 45ms + .15s); }
+  .pr-pop.ag .ag-grid button span { transition: transform .25s cubic-bezier(.3,1.8,.5,1); } .pr-pop.ag .ag-grid button:hover span { transform: scale(1.25) rotate(-8deg); }
+  @keyframes agFondo { from { background: rgba(15,23,42,0); } }
+  @keyframes agMoliEntra { from { opacity: 0; transform: translateX(-80px) rotate(-20deg) scale(.6); } }
+  @keyframes agBurbuja { from { opacity: 0; transform: scale(.3) translateY(20px); transform-origin: 20% 100%; } }
+  @keyframes agForm { from { opacity: 0; transform: scale(.85) translateY(24px); } }
+  @keyframes agSube { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes agCarta { from { opacity: 0; transform: translateY(26px) scale(.8) rotate(-4deg); } }
+  @keyframes agPulso { 50% { transform: scale(1.06); } }
+  /* ---- diapositivas que aparecen animadas ---- */
+  .pr-stage.anim .pr-e { animation: dEntra .7s cubic-bezier(.2,1.25,.4,1) both; animation-delay: calc(var(--i) * 120ms + .05s); }
+  .pr-stage.anim .pr-e.cab { animation-name: dCabecera; animation-delay: 0s; }
+  @keyframes dEntra { from { opacity: 0; transform: translateY(30px) scale(.94); } }
+  @keyframes dCabecera { from { opacity: 0; transform: translateX(-40px); clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .pr-peek { position: absolute; right: 2.5%; top: 0.4%; height: 17%; aspect-ratio: 1; pointer-events: none; z-index: 3; }
+  .pr-peek .moli-svg { width: 100%; height: 100%; }
+  .pr-stage.anim .pr-peek { animation: dAsoma .8s .5s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes dAsoma { from { opacity: 0; transform: translateY(40%) scale(.5) rotate(15deg); } }
+  /* ---- 🚩 preguntas gamificadas ---- */
+  .pq { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 2.2) calc(var(--u) * 3); box-sizing: border-box; color: #fff; font-family: "Trebuchet MS", system-ui, sans-serif; overflow: hidden;
+    background: radial-gradient(circle at 50% 120%, #7c3aed 0, #4c1d95 45%, #1e1b4b 100%); }
+  .pq::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.05) 0 8deg, transparent 8deg 16deg); animation: pqGira 30s linear infinite; }
+  .pq > * { position: relative; }
+  .pq-tag { font-weight: 900; font-size: calc(var(--u) * 1.5); letter-spacing: .14em; background: rgba(255,255,255,.14); padding: calc(var(--u) * .5) calc(var(--u) * 1.6); border-radius: 999px; animation: dEntra .6s both; }
+  .pq-preg { margin-top: calc(var(--u) * 1.4); font-weight: 900; font-size: calc(var(--u) * 3.1); text-align: center; line-height: 1.2; text-shadow: 0 3px 0 rgba(0,0,0,.3); animation: dEntra .7s .15s both; max-width: 92%; }
+  .pq-row { flex: 1; width: 100%; display: grid; grid-template-columns: 1fr 26% 1fr; align-items: center; gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 1); }
+  .pq-op { border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 1.6); min-height: 46%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .8); text-align: center; font-weight: 800; font-size: calc(var(--u) * 2.3); line-height: 1.2;
+    box-shadow: 0 calc(var(--u) * .7) 0 rgba(0,0,0,.3); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .4s, filter .4s, box-shadow .4s; animation: dEntra .7s both; }
+  .pq-op.a { background: linear-gradient(180deg, #f87171, #dc2626); animation-delay: .35s; } .pq-op.b { background: linear-gradient(180deg, #60a5fa, #2563eb); animation-delay: .5s; }
+  .pq-op b { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: calc(var(--u) * 3.2); font-weight: 900; }
+  .pq-op.a b { color: #dc2626; } .pq-op.b b { color: #2563eb; }
+  .pq-op small { font-size: calc(var(--u) * 1.4); font-weight: 900; opacity: .9; background: rgba(0,0,0,.18); border-radius: 999px; padding: calc(var(--u) * .3) calc(var(--u) * 1); }
+  .pq-moli { display: flex; flex-direction: column; align-items: center; animation: agMoliEntra .9s .6s cubic-bezier(.2,1.4,.4,1) both; }
+  .pq-moli .moli-svg { width: 100%; }
+  .pq-say { margin-top: calc(var(--u) * .4); background: #fff; color: #1e1b4b; border-radius: calc(var(--u) * 1.4); padding: calc(var(--u) * .8) calc(var(--u) * 1); font-weight: 800; font-size: calc(var(--u) * 1.3); text-align: center; line-height: 1.25; box-shadow: 0 calc(var(--u) * .4) 0 rgba(0,0,0,.25); animation: agBurbuja .5s 1.2s both; }
+  .pq-ctl { display: flex; gap: calc(var(--u) * 1.2); margin-top: calc(var(--u) * 1); }
+  .pq-ctl button { border: 0; border-radius: 999px; padding: calc(var(--u) * .9) calc(var(--u) * 2.2); font: 900 calc(var(--u) * 1.6) "Trebuchet MS", system-ui; cursor: pointer; color: #1e1b4b; background: linear-gradient(180deg, #fde047, #f59e0b); box-shadow: 0 calc(var(--u) * .5) 0 #b45309; animation: agPulso 1.4s 1.6s ease-in-out infinite; }
+  .pq-ctl button[hidden] { display: none; }
+  .pq.rev .pq-op { opacity: .35; filter: grayscale(.7); transform: scale(.9); }
+  .pq.rev .pq-op.win { opacity: 1; filter: none; transform: scale(1.08) rotate(-1deg); box-shadow: 0 0 0 calc(var(--u) * .5) #fde047, 0 0 calc(var(--u) * 4) #fde047; }
+  .pq-fin { font-weight: 900; font-size: calc(var(--u) * 3.4); text-align: center; text-shadow: 0 3px 0 rgba(0,0,0,.3); animation: agForm .7s both; margin-top: calc(var(--u) * 5); }
+  .pq-confeti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .pq-confeti i { position: absolute; top: -5%; width: calc(var(--u) * .9); height: calc(var(--u) * 1.4); border-radius: 2px; animation: pqCae 2.2s cubic-bezier(.3,.2,.6,1) forwards; }
+  @keyframes pqCae { to { transform: translateY(115vh) rotate(720deg); } }
+  @keyframes pqGira { to { transform: rotate(360deg); } }
   /* ---- corcho: botones de área + editor interno ---- */
   #corchoAreas { position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 24; display: none; gap: 6px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 94vw; }
   #corchoAreas.on { display: flex; } body.alumno #corchoAreas { top: 14px; }
@@ -2853,7 +2935,25 @@ const TOON_GRAD = (function () {                                       // 3 band
   const t = new THREE.DataTexture(new Uint8Array([110, 180, 240]), 3, 1, THREE.LuminanceFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
 })();
-const toon = (color, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: TOON_GRAD }, o));
+// ---- ESTILO DE JUEGO MODERNO: materiales suaves con reflejos (como Molí), sin contornos de tinta ----
+const ESTILO_MODERNO = true;
+const ENV_AULA = (function () {                                        // un "estudio de luz" hecho a mano: da reflejos suaves a todo el salón
+  try {
+    const es = new THREE.Scene(), sg = new THREE.SphereGeometry(10, 32, 16), q = sg.attributes.position, col = [];
+    for (let i = 0; i < q.count; i++) { const h = q.getY(i) / 10, k = Math.max(0, Math.min(1, (h + 0.4) / 1.2));
+      col.push(0.52 + 0.42 * k, 0.5 + 0.44 * k, 0.48 + 0.5 * k); }   // suelo cálido → cielo frío y claro
+    sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    es.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const panel = (w, h, p, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); es.add(m); };
+    panel(8, 3, [0, 7, 0], new THREE.Color(2.2, 2.2, 2.1));           // luces del techo
+    panel(3, 5, [-7, 2.5, 2], new THREE.Color(1.8, 1.7, 1.5));        // ventanas (cálidas)
+    panel(4, 2, [6, 2, -5], new THREE.Color(0.9, 1.2, 1.7));          // rebote frío
+    const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(es, 0.04).texture; pm.dispose(); return t;
+  } catch (e) { return null; }
+})();
+const toon = (color, o = {}) => ESTILO_MODERNO
+  ? new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0, envMap: ENV_AULA, envMapIntensity: 0.4 }, o))
+  : new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: TOON_GRAD }, o));
 const INK = '#2b2547';                                                 // color de la tinta (contornos y líneas de los dibujos)
 const animHooks = [];                                                  // cosas que se mueven solas (cohetes y polvito de luz)
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -3521,7 +3621,7 @@ function inkMat(boxMode) {                                         // contorno "
 }
 const INK_BOX = inkMat(true), INK_NRM = inkMat(false);
 function addInk(o) {
-  if (o.userData.noInk) return;
+  if (ESTILO_MODERNO || o.userData.noInk) return;                     // el estilo moderno no lleva contornos
   const geo = o.geometry; if (!geo || geo.type === 'PlaneGeometry' || geo.type === 'ShapeGeometry' || geo.type === 'BufferGeometry') return;
   if ([].concat(o.material).some(m => m.transparent || m.isShaderMaterial || m.side === THREE.DoubleSide)) return;
   if (!geo.boundingBox) geo.computeBoundingBox();
@@ -3538,21 +3638,51 @@ function addInk(o) {
   { const v = new THREE.Vector3(), only6B = (arr, f) => { const k = arr.filter(o => { f(o).getWorldPosition(v); return in6B(v.x, v.y, v.z); }); arr.length = 0; k.forEach(o => arr.push(o)); };
     only6B(spinners, f => f.head); only6B(rockets, r => r.piv); }        // sólo los ventiladores y cohetes del 6B (los otros sextos ya no están)
   // luces: más claras y cálidas; una luz principal sin sombra para que se noten las bandas del cel shading
-  scene.children.forEach(o => { if (o.isHemisphereLight) { o.color.setHex(0xffffff); o.groundColor.setHex(0xdcdfe3); o.intensity = 0.4; } else if (o.isAmbientLight) o.intensity = 0.1; });
-  renderer.shadowMap.enabled = false; sun.castShadow = false; sun.intensity = 0.28;   // sin sombras del sol (dejaban una franja dentada arriba de las paredes): igual en PC y celular
-  const key = new THREE.DirectionalLight(0xffffff, 0.32); key.position.set(R6.cx + 6, FY + 9, R6.cz + 4); key.target.position.set(R6.cx, FY, R6.cz); scene.add(key); scene.add(key.target);
+  if (ESTILO_MODERNO) {                                                // luz de juego moderno: cielo frío + luz principal cálida + relleno azulado
+    scene.children.forEach(o => { if (o.isHemisphereLight) { o.color.setHex(0xe4ecff); o.groundColor.setHex(0xa08a70); o.intensity = 0.5; } else if (o.isAmbientLight) o.intensity = 0.04; });
+  } else scene.children.forEach(o => { if (o.isHemisphereLight) { o.color.setHex(0xffffff); o.groundColor.setHex(0xdcdfe3); o.intensity = 0.4; } else if (o.isAmbientLight) o.intensity = 0.1; });
+  renderer.shadowMap.enabled = false; sun.castShadow = false; sun.intensity = ESTILO_MODERNO ? 0.35 : 0.28;   // sin sombras del sol (dejaban una franja dentada arriba de las paredes): igual en PC y celular
+  const key = new THREE.DirectionalLight(ESTILO_MODERNO ? 0xffdcae : 0xffffff, ESTILO_MODERNO ? 0.8 : 0.32); key.position.set(R6.cx + 6, FY + 9, R6.cz + 4); key.target.position.set(R6.cx, FY, R6.cz); scene.add(key); scene.add(key.target);
+  if (ESTILO_MODERNO) { const fill = new THREE.DirectionalLight(0x9cc0ff, 0.42); fill.position.set(R6.cx - 7, FY + 4, R6.cz - 5); fill.target.position.set(R6.cx, FY, R6.cz); scene.add(fill); scene.add(fill.target); }
   roomLamp.color.setHex(0xf4f8ff);
-  // todo lo Lambert pasa a Toon (los materiales compartidos siguen compartidos)
+  // todo lo Lambert pasa al material del estilo (los materiales compartidos siguen compartidos)
   const swap = new Map(), conv = m => {
-    if (!m || !m.isMeshLambertMaterial) return m; if (swap.has(m)) return swap.get(m);
-    const t = new THREE.MeshToonMaterial(); THREE.Material.prototype.copy.call(t, m);
-    t.color.copy(m.color); t.map = m.map; t.emissive.copy(m.emissive); t.gradientMap = TOON_GRAD; swap.set(m, t); return t;
+    if (!m || !(m.isMeshLambertMaterial || (ESTILO_MODERNO && m.isMeshToonMaterial))) return m; if (swap.has(m)) return swap.get(m);
+    const t = ESTILO_MODERNO ? new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0, envMap: ENV_AULA, envMapIntensity: 0.4 }) : new THREE.MeshToonMaterial();
+    THREE.Material.prototype.copy.call(t, m);
+    t.color.copy(m.color); t.map = m.map; t.emissive.copy(m.emissive); if (!ESTILO_MODERNO) t.gradientMap = TOON_GRAD; swap.set(m, t); return t;
   };
   const all = []; scene.traverse(o => { if (o.isMesh) all.push(o); });
   all.forEach(o => { o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
+  if (ESTILO_MODERNO) {                                                // paleta "pintada a mano": blancos cálidos (crema), colores un poco más intensos y profundos
+    const hecho = new Set(), hsl = {};
+    all.forEach(o => [].concat(o.material).forEach(m => {
+      if (!m || hecho.has(m) || !m.isMeshStandardMaterial || !m.color) return; hecho.add(m);
+      m.color.getHSL(hsl);
+      if (m.map) { if (hsl.l > 0.9) m.color.setHex(0xf3ebdc); return; }   // con dibujo: sólo se entibia un poquito
+      if (hsl.s < 0.18 && hsl.l > 0.82) m.color.setHex(0xeadcc2);          // paredes, mesas y techo blancos → crema cálido
+      else if (hsl.s < 0.18 && hsl.l > 0.55) m.color.setHSL(0.09, 0.12, hsl.l * 0.86);   // grises → piedra cálida
+      else if (hsl.s >= 0.35) m.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.08), hsl.l * 0.9);   // colores vivos → más profundos
+      m.roughness = hsl.s >= 0.35 ? 0.45 : 0.62;
+    }));
+  }
   all.forEach(addInk);                                                // contornos de tinta en todo lo que tiene volumen
   // piso de losetas gris claro (no tan clarito), con juntas finas y pintitas
-  const wood = (function () {
+  const wood = ESTILO_MODERNO ? (function () {                         // piso de tablones de madera pintados a mano (cálidos, con vetas y bordes marcados)
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), tones = ['#a8703f', '#9a6436', '#b27a45', '#93602f', '#a46c3b', '#ad7442', '#9f6838', '#b07843'];
+    for (let r = 0; r < 8; r++) {
+      const y = r * 64, off = (r % 2) * 180;
+      for (let k = -1; k < 3; k++) {
+        const x = off + k * 300, gr = g.createLinearGradient(0, y, 0, y + 64), base = tones[(r * 3 + k + 8) % tones.length];
+        gr.addColorStop(0, base); gr.addColorStop(1, 'rgba(70,40,18,.35)'); g.fillStyle = base; g.fillRect(x, y, 300, 64); g.fillStyle = gr; g.globalAlpha = 0.35; g.fillRect(x, y, 300, 64); g.globalAlpha = 1;
+        for (let v = 0; v < 7; v++) { g.strokeStyle = 'rgba(60,32,12,' + (0.08 + Math.random() * 0.12) + ')'; g.lineWidth = 1 + Math.random() * 1.5; g.beginPath(); const yy = y + 6 + Math.random() * 52; g.moveTo(x, yy); g.bezierCurveTo(x + 100, yy + (Math.random() - 0.5) * 8, x + 200, yy + (Math.random() - 0.5) * 8, x + 300, yy); g.stroke(); }
+        g.fillStyle = 'rgba(255,225,170,.18)'; g.fillRect(x, y + 2, 300, 3);              // brillo del canto
+        g.fillStyle = '#4a2a12'; g.fillRect(x, y, 3, 64);                                   // junta entre tablones
+      }
+      g.fillStyle = '#4a2a12'; g.fillRect(0, y, 512, 3);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set((X1 - X0) / 2.4, (Z1 - Z0) / 2.4); return t;
+  })() : (function () {
     const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), tones = ['#91969c', '#8d9298', '#959aa0', '#8f949a'];
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = tones[i * 2 + j]; g.fillRect(i * 256, j * 256, 256, 256); }
     for (let k = 0; k < 5000; k++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + Math.random() * 0.18 + ')' : 'rgba(60,64,70,' + Math.random() * 0.14 + ')'; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2, 1 + Math.random() * 2); }
@@ -3572,6 +3702,7 @@ function addInk(o) {
   })();
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), toon(0xffffff, { map: tiles, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(R6.cx, FY + RH - 0.004, R6.cz); scene.add(ceil);
+  if (ESTILO_MODERNO) ceil.material.emissive.setHex(0x5a5448);        // el techo recibe poca luz: se aclara para que no se vea marrón
   roomLamp.position.set(R6.cx, FY + RH - 0.4, R6.cz); roomLamp.intensity = 0.55;   // la luz del salón queda prendida
   const fanAmt = () => spinners.filter(f => f.on).length / Math.max(1, spinners.length);
   // polvito de luz flotando (brillitos)
@@ -3725,6 +3856,24 @@ let nLoop = 0;
 //  Pres.montar(host) · Pres.cerrar() · Pres.presentando() · Pres.mover(±1)
 // ===================================================================
 let DOCENTE = false;                                                 // true al entrar como Docente (con número de serie); los estudiantes sólo ven
+// 🤖 Molí en el menú, formularios y diapositivas: es EL MISMO Molí 3D del aula (MoliMini lo pinta en cada ventanita)
+function moliSVG(pose = 'wave') { return `<div class="moli-svg moli3d-slot" data-pose="${pose}"></div>`; }
+function moliDibujo(pose = 'wave') {                                  // (dibujo plano de reserva; ya no se usa)
+  const arm = (side, rot) => { const x = side === 'l' ? 25 : 95;
+    return `<g class="m-arm ${side}" style="transform-origin:${x}px 98px;--r:${rot}deg"><rect x="${x - 6}" y="96" width="12" height="28" rx="6" fill="#1e3a8a"/><circle cx="${x}" cy="125" r="7" fill="#e9e3d8"/></g>`; };
+  const flag = side => { const x = side === 'l' ? 15 : 105, d = side === 'l' ? -1 : 1, c = side === 'l' ? '#ef4444' : '#2563eb';   // banderita derecha (no gira con el brazo)
+    return `<g class="m-flag ${side}" style="transform-origin:${x}px 80px"><rect x="${x - 1.6}" y="16" width="3.2" height="66" rx="1.6" fill="#8a6440"/><path class="m-cloth" d="M${x} 17 q${d * 16} -5 ${d * 30} 3 l0 22 q${-d * 14} -8 ${-d * 30} -3z" fill="${c}" style="transform-origin:${x}px 28px"/><text x="${x + d * 15}" y="34" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="Trebuchet MS,system-ui">${side === 'l' ? 'A' : 'B'}</text></g>`; };
+  const R = { wave: [18, -150], flags: [160, -160], cheer: [150, -150] }[pose] || [18, -18];
+  return `<svg class="moli-svg pose-${pose}" viewBox="-20 0 160 160" aria-hidden="true"><ellipse class="m-sh" cx="60" cy="156" rx="30" ry="4" fill="rgba(0,0,0,.18)"/><g class="m-all">
+    ${pose === 'flags' ? flag('l') + flag('r') : ''}${arm('l', R[0])}${arm('r', R[1])}
+    <rect x="34" y="86" width="52" height="50" rx="20" fill="#f4efe6" stroke="#d6cdbd" stroke-width="2"/>
+    <rect x="51" y="100" width="18" height="14" rx="4" fill="#17245a"/><text x="60" y="110.5" font-size="8.5" font-weight="900" fill="#5fd0ff" text-anchor="middle" font-family="Trebuchet MS,system-ui">Na</text>
+    <rect x="9" y="38" width="13" height="28" rx="6.5" fill="#1e3a8a"/><rect x="98" y="38" width="13" height="28" rx="6.5" fill="#1e3a8a"/>
+    <rect x="16" y="12" width="88" height="76" rx="34" fill="#f4efe6" stroke="#d6cdbd" stroke-width="2"/>
+    <rect x="27" y="29" width="66" height="42" rx="21" fill="#0d163d"/>
+    <g class="m-eyes"><ellipse cx="46" cy="50" rx="8.5" ry="11" fill="#5fd0ff"/><ellipse cx="74" cy="50" rx="8.5" ry="11" fill="#5fd0ff"/><circle cx="43" cy="45" r="2.6" fill="#e0f7ff"/><circle cx="71" cy="45" r="2.6" fill="#e0f7ff"/></g>
+    <path d="M30 22 q30 -12 60 0" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/></g></svg>`;
+}
 const Pres = (() => {
   const KEY = 'aula-molly:presentacion', uid = () => Math.random().toString(36).slice(2, 9);
   const nueva = () => ({ bg: '#ffffff', el: [] });
@@ -3785,6 +3934,16 @@ const Pres = (() => {
   .pr.play.emb .pr-nav{top:0;bottom:auto;background:linear-gradient(rgba(0,0,0,.6),transparent)}
   .pr.emb .pr-e.v{outline:2px dashed #7d2ae8;outline-offset:2px}.pr.emb .pr-n{font-size:12px}
   .pr.emb .pr-e.v iframe{pointer-events:auto}                          /* las flechas del diseño de Canva se pueden usar también al editar */
+  .pr-tb .addb,.pr-tb .addb:hover{background:linear-gradient(180deg,#34d399,#059669);color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.3);padding:7px 16px}.pr-tb .addb:hover{filter:brightness(1.07)}
+  .pr-pop.ag .ag-box{background:#fff;border-radius:20px;padding:16px;width:min(94%,640px);max-height:92%;overflow:auto;box-sizing:border-box;box-shadow:0 6px 0 rgba(43,37,71,.9),0 18px 40px rgba(0,0,0,.3);font-family:"Trebuchet MS",system-ui,sans-serif}
+  .pr-pop.ag .ag-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pr-pop.ag .ag-hd b{font-size:19px;color:#1e293b}.pr-pop.ag .ag-hd button{border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;padding:0}
+  .pr-pop.ag .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .pr-pop.ag .ag-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:3px solid var(--c);border-radius:16px;background:#fff;color:var(--c);font:800 14px "Trebuchet MS",system-ui;cursor:pointer;box-shadow:0 3px 0 var(--c);transition:transform .12s,background .12s}
+  .pr-pop.ag .ag-grid button span{font-size:30px}.pr-pop.ag .ag-grid button:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--c) 10%,#fff)}
+  .pr-pop.ag .ag-ayuda{margin:12px 0 0;font:600 12px system-ui;color:#64748b}
+  .pr-pop textarea{border:2px solid #cbd5e1;border-radius:10px;padding:9px;font:600 14px system-ui;resize:vertical}
+  .pr-pop input[type=file]{border:2px dashed #cbd5e1;padding:8px;background:#f8fafc}
+  .pr-e.t{box-sizing:border-box}
   .pr-tb .ytb,.pr-tb .ytb:hover{background:linear-gradient(180deg,#ff5a52,#e62117);color:#fff;box-shadow:0 3px 10px rgba(230,33,23,.3)}.pr-tb .ytb:hover{filter:brightness(1.08)}
   .pr.alumno .pr-tb{display:none}.pr.alumno .pr-e iframe,.pr.alumno .pr-e video{pointer-events:auto}.pr.alumno .pr-e{cursor:default!important}
   .pr-nav .fsc{background:#fff!important;color:#2b2547!important;box-shadow:inset 0 0 0 2px #cbd5e1!important;font-size:17px!important;margin-left:6px}
@@ -3802,28 +3961,35 @@ const Pres = (() => {
   document.head.appendChild(css);
   const U = () => stage.clientWidth / 100;                              // 1 % del ancho de la diapositiva en píxeles
   function dibujarEl(x) {
-    const d = document.createElement('div'); d.className = 'pr-e ' + (x.t === 'txt' ? 't' : x.t === 'vid' ? 'v' : 'i'); d.dataset.id = x.id;
+    const d = document.createElement('div'); d.className = 'pr-e ' + (x.t === 'txt' ? 't' : x.t === 'vid' || x.t === 'pdf' ? 'v' : 'i'); d.dataset.id = x.id;
     Object.assign(d.style, { left: x.x + '%', top: x.y + '%', width: x.w + '%', height: x.h + '%' });
-    if (x.t === 'txt') { d.textContent = x.txt; Object.assign(d.style, { fontSize: (x.fs * U()) + 'px', color: x.c, fontWeight: x.b ? '900' : '600', textAlign: x.al || 'left', justifyContent: x.al === 'center' ? 'center' : x.al === 'right' ? 'flex-end' : 'flex-start' }); }
+    if (x.t === 'txt') { d.textContent = x.txt; Object.assign(d.style, { fontSize: (x.fs * U()) + 'px', color: x.c, fontWeight: x.b ? '900' : '600', textAlign: x.al || 'left', justifyContent: x.al === 'center' ? 'center' : x.al === 'right' ? 'flex-end' : 'flex-start', alignItems: x.va === 'top' ? 'flex-start' : 'center' });
+      if (x.bg) Object.assign(d.style, { background: x.bg, borderRadius: (x.r == null ? 1.4 : x.r) * U() + 'px', padding: (x.py || 1.2) * U() + 'px ' + 2 * U() + 'px', boxShadow: x.r === 0 ? 'none' : '0 ' + 0.4 * U() + 'px ' + 1.4 * U() + 'px rgba(30,41,59,.12)' });   // tarjeta con fondo
+      if (x.bl) d.style.borderLeft = 0.8 * U() + 'px solid ' + x.bl; }
     else if (x.t === 'img') d.innerHTML = '<img alt="" src="' + x.src.replace(/"/g, '') + '">';
+    else if (x.t === 'pdf') d.innerHTML = '<iframe title="Ficha" src="' + pdfURL(x.src) + '#toolbar=0&view=FitH"></iframe>';
     else d.innerHTML = x.k === 'mp4' ? '<video controls playsinline src="' + x.src.replace(/"/g, '') + '"></video>' : '<iframe allow="autoplay; fullscreen; encrypted-media" allowfullscreen src="' + x.src.replace(/"/g, '') + '"></iframe>';
-    d.insertAdjacentHTML('beforeend', '<i class="hd"></i>'); if (sel === x.id && !present) d.classList.add('sel'); return d;
+    d.insertAdjacentHTML('beforeend', '<i class="hd"></i>'); if (sel === x.id && !present) d.classList.add('sel'); if (x.cab) d.classList.add('cab'); return d;
   }
+  let animIdx = -1;                                                     // la animación de entrada sólo corre al llegar a una diapositiva (no al mover cosas)
   function pintar() {
     if (!el) return; const s = cur(); stage.style.background = s.bg; stage.innerHTML = '';
-    s.el.forEach(x => stage.appendChild(dibujarEl(x)));
-    if (!s.el.length && !present) stage.insertAdjacentHTML('beforeend', DOCENTE ? '<div class="pr-hint">Diapositiva en blanco<br>Usa ▶️ YouTube o 🎨 Canva para agregar contenido</div>' : '<div class="pr-hint">Aquí verás lo que prepare tu docente 📽️</div>');
+    const anima = animIdx !== D.i; animIdx = D.i; stage.classList.remove('anim'); if (anima) { void stage.offsetWidth; stage.classList.add('anim'); }
+    s.el.forEach((x, i) => { const d = dibujarEl(x); d.style.setProperty('--i', i); stage.appendChild(d); });
+    if (s.k && s.k !== 'quiz' && PLANT[s.k]) stage.insertAdjacentHTML('beforeend', `<div class="pr-peek">${moliSVG('wave')}</div>`);   // Molí se asoma en la cabecera
+    if (s.quiz) stage.appendChild(juegoAB(s));
+    if (!s.el.length && !s.quiz && !present) stage.insertAdjacentHTML('beforeend', DOCENTE ? '<div class="pr-hint">Diapositiva en blanco<br>Usa ➕ Agregar, ▶️ YouTube o 🎨 Canva</div>' : '<div class="pr-hint">Aquí verás lo que prepare tu docente 📽️</div>');
     el.querySelector('.pr-n').textContent = (D.i + 1) + ' / ' + D.s.length;
     el.querySelectorAll('.cvx').forEach(b => b.hidden = !(s.cv && CANVA_SERVIDOR));   // ✏️/🔄 sólo en diapositivas que vienen de Canva
     const emb = s.el.some(x => x.t === 'vid' && x.k === 'if' && /canva\.com/.test(x.src));   // un diseño de Canva pegado como enlace: trae sus propias páginas
     el.classList.toggle('emb', emb);
     if (emb) el.querySelector('.pr-n').textContent += ' · las páginas del diseño se pasan con las flechas de Canva';
     el.querySelectorAll('[data-cv]').forEach(b => { b.disabled = (+b.dataset.cv < 0 && D.i === 0) || (+b.dataset.cv > 0 && D.i === D.s.length - 1); });
-    const rail = el.querySelector('.pr-rail'); rail.innerHTML = D.s.map((q, k) => { const t = q.el.find(z => z.t === 'txt'); return `<div class="pr-th${k === D.i ? ' on' : ''}" data-th="${k}" style="background:${q.bg}">${t ? esc(t.txt.slice(0, 40)) : ''}<b>${k + 1}</b></div>`; }).join('');
+    const rail = el.querySelector('.pr-rail'); rail.innerHTML = D.s.map((q, k) => { const t = q.el.find(z => z.t === 'txt'), lab = t ? t.txt : q.quiz ? '🚩 PREGUNTAS GAMIFICADAS' : ''; return `<div class="pr-th${k === D.i ? ' on' : ''}" data-th="${k}" style="background:${q.bg};color:${q.quiz ? '#fff' : ''}">${esc(lab.slice(0, 40))}<b>${k + 1}</b></div>`; }).join('');
   }
   function ajustar() {                                                  // la diapositiva 16:9 más grande que quepa
     if (!el) return; const a = el.querySelector('.pr-area'); let w = a.clientWidth - (present ? 0 : 20), h = a.clientHeight - (present ? 0 : 20);
-    if (w / h > 16 / 9) w = h * 16 / 9; else h = w * 9 / 16; stage.style.width = w + 'px'; stage.style.height = h + 'px';
+    if (w / h > 16 / 9) w = h * 16 / 9; else h = w * 9 / 16; stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.setProperty('--u', w / 100 + 'px');
     stage.querySelectorAll('.pr-e.t').forEach(d => { const x = cur().el.find(z => z.id === d.dataset.id); if (x) d.style.fontSize = x.fs * U() + 'px'; });
   }
   function ir(k) { if (k < 0 || k >= D.s.length) return false; D.i = k; sel = null; pintar(); ajustar(); guardar(); return true; }
@@ -3834,16 +4000,168 @@ const Pres = (() => {
     D.s.splice(D.i + 1, 0, { bg: '#ffffff', el: els }); ir(D.i + 1);
   }
   const sx = () => cur().el.find(z => z.id === sel);
-  function pop(titulo, campos, ok) {
-    const p = document.createElement('div'); p.className = 'pr-pop'; p.innerHTML = `<form><b>${titulo}</b>${campos}<p class="er" style="margin:0;color:#dc2626"></p><div class="r"><button type="button" data-no>Cancelar</button><button type="submit" style="background:#9ad24d">Agregar</button></div></form>`;
+  function pop(titulo, campos, ok, op = {}) {                          // op.moli: lo que dice Molí al lado del formulario; op.c: color
+    const p = document.createElement('div'); p.className = 'pr-pop' + (op.moli ? ' conmoli' : ''); if (op.c) p.style.setProperty('--c', op.c);
+    p.innerHTML = `${op.moli ? `<div class="pm-moli">${moliSVG(op.pose || 'wave')}<div class="pm-bubble">${op.moli}</div></div>` : ''}<form><b>${titulo}</b>${campos}<p class="er" style="margin:0;color:#dc2626"></p><div class="r"><button type="button" data-no>Cancelar</button><button type="submit" style="background:${op.c || '#9ad24d'};color:${op.c ? '#fff' : '#1e293b'}">✨ Agregar</button></div></form>`;
     el.appendChild(p); const f = p.querySelector('form'); ['keydown', 'keyup', 'keypress'].forEach(t => p.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') p.remove(); }));
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('click', e => { e.stopPropagation(); if (e.target === p || e.target.closest('[data-no]')) p.remove(); });
-    f.addEventListener('submit', e => { e.preventDefault(); const er = ok(f); if (er) p.querySelector('.er').textContent = er; else p.remove(); }); const i = f.querySelector('input'); if (i) setTimeout(() => i.focus(), 40);
+    f.addEventListener('submit', e => { e.preventDefault(); const er = ok(f); if (er) p.querySelector('.er').textContent = er; else p.remove(); }); const i = f.querySelector('input:not([type=file]),textarea'); if (i) setTimeout(() => i.focus(), 450);
+    return p;
   }
   function leerImagen(file) {                                          // se achica para que quepa en la memoria del navegador
     const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const png = /png|gif|webp/.test(file.type), src = c.toDataURL(png ? 'image/png' : 'image/jpeg', .85), w = Math.min(70, 70 * (im.width / im.height) / (16 / 9) * 1.0 || 50), ww = Math.max(20, Math.min(80, (c.width / c.height) * 56.25 * 0.8));
       agregar({ t: 'img', src, x: (100 - ww) / 2, y: 10, w: ww, h: ww * (c.height / c.width) * 16 / 9 }); }; im.src = r.result; }; r.readAsDataURL(file);
+  }
+  // ---------------------------------------------------------------
+  //  ➕ AGREGAR: diapositivas de la sesión ya diseñadas (meta y criterios, acuerdos, actividades, exit ticket,
+  //  reflexión) + imagen o ficha sueltas que el docente mueve donde quiera
+  // ---------------------------------------------------------------
+  const pdfCache = new Map();
+  function pdfURL(src) {                                               // la ficha PDF se guarda como texto; para verla se convierte en archivo temporal
+    if (!/^data:application\/pdf/.test(src)) return src.replace(/"/g, '');
+    if (!pdfCache.has(src)) { const b = atob(src.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); pdfCache.set(src, URL.createObjectURL(new Blob([u], { type: 'application/pdf' }))); }
+    return pdfCache.get(src);
+  }
+  const imgDatos = (file, max = 1280) => new Promise((ok, no) => {      // foto → texto liviano (se achica para que quepa en la memoria)
+    const r = new FileReader(); r.onerror = () => no(new Error('No se pudo leer el archivo'));
+    r.onload = () => { const im = new Image(); im.onerror = () => no(new Error('Ese archivo no es una imagen'));
+      im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ src: c.toDataURL(/png|gif|webp/.test(file.type) ? 'image/png' : 'image/jpeg', .85), w: c.width, h: c.height }); };
+      im.src = r.result; }; r.readAsDataURL(file);
+  });
+  const PLANT = {                                                      // [ícono, nombre, color, fondo]
+    meta: ['🎯', 'META Y CRITERIOS', '#1d4ed8', '#eef4ff'], acu: ['🤝', 'ACUERDOS DE CONVIVENCIA', '#15803d', '#effbf3'],
+    ind: ['👤', 'ACTIVIDAD INDIVIDUAL', '#ea580c', '#fff6ed'], col: ['👥', 'ACTIVIDAD COLABORATIVA', '#7c3aed', '#f6f2ff'],
+    exit: ['🎟️', 'EXIT TICKET', '#dc2626', '#fff3f3'], refl: ['💭', 'REFLEXIÓN FINAL', '#0e7490', '#ecfbfe'],
+    ini: ['👋', 'INICIO DE CLASE', '#db2777', '#fdf2f8'], quiz: ['🚩', 'PREGUNTAS GAMIFICADAS', '#6d28d9', '#1e1b4b']
+  };
+  const DICE = {                                                       // lo que dice Molí en cada formulario
+    ini: '¡Hola, profe! 👋 Para conectar con los estudiantes, agreguemos <b>3 preguntas</b>.',
+    meta: '¡Vamos! 🎯 Escribe la <b>meta</b> de hoy y cómo sabremos que la logramos.',
+    acu: 'Pongámonos de acuerdo para <b>convivir mejor</b> 🤝',
+    ind: '¿Qué hará cada estudiante <b>por su cuenta</b>? ✏️ Cuéntamelo.',
+    col: '¡A trabajar en <b>equipo</b>! 👥 ¿De qué trata la actividad?',
+    quiz: '¡Juguemos! 🚩 Escribe <b>2 preguntas</b> con alternativas <b>A</b> y <b>B</b>. Yo levantaré las banderitas.',
+    exit: 'Antes de salir del aula… ¿qué les preguntamos? 🎟️',
+    refl: 'Hora de pensar en lo que aprendimos 💭'
+  };
+  const cabecera = k => ({ id: uid(), t: 'txt', x: 0, y: 0, w: 100, h: 13, fs: 3.3, c: '#fff', b: 1, al: 'left', bg: PLANT[k][2], r: 0, cab: 1, txt: PLANT[k][0] + '  ' + PLANT[k][1] });
+  const lineas = (s, pre) => String(s || '').split('\n').map(t => t.trim()).filter(Boolean).map((t, i) => (typeof pre === 'function' ? pre(i) : pre) + t).join('\n');
+  const tarjeta = (o, k) => Object.assign({ id: uid(), t: 'txt', fs: 2.4, c: '#1e293b', b: 0, al: 'left', bg: '#ffffff', bl: PLANT[k][2], va: 'top' }, o);
+  function diapoSesion(k, els) {                                        // cada parte de la sesión va en su propia diapositiva, con su color
+    const s = { bg: PLANT[k][3], k, el: k === 'quiz' ? [] : [cabecera(k), ...els] }; if (k === 'quiz') s.quiz = els;
+    if (!cur().el.length && !cur().quiz) { D.s[D.i] = s; sel = null; animIdx = -1; pintar(); ajustar(); guardar(); }
+    else { D.s.splice(D.i + 1, 0, s); ir(D.i + 1); }
+    toast(PLANT[k][0] + ' ' + PLANT[k][1].charAt(0) + PLANT[k][1].slice(1).toLowerCase() + ' agregada', 3);
+  }
+  function menuAgregar() {
+    const OPC = [['ini', '👋', 'Inicio de clase', PLANT.ini[2]], ['meta', '🎯', 'Meta y criterios', PLANT.meta[2]], ['acu', '🤝', 'Acuerdos de convivencia', PLANT.acu[2]],
+      ['ind', '👤', 'Actividad individual', PLANT.ind[2]], ['col', '👥', 'Actividad colaborativa', PLANT.col[2]], ['quiz', '🚩', 'Preguntas gamificadas', PLANT.quiz[2]],
+      ['exit', '🎟️', 'Exit ticket', PLANT.exit[2]], ['refl', '💭', 'Reflexión final', PLANT.refl[2]], ['imgx', '🖼️', 'Agregar imagen', '#0f766e'],
+      ['ficha', '📄', 'Agregar ficha', '#b45309'], ['sl', '⬜', 'Diapositiva en blanco', '#64748b']];
+    const p = document.createElement('div'); p.className = 'pr-pop ag';
+    p.innerHTML = `<div class="ag-box"><div class="ag-hd">${moliSVG('wave')}<b>¿Qué agregamos a la clase de hoy?</b><button type="button" data-no>✕</button></div>
+      <div class="ag-grid">${OPC.map(([k, ic, n, c], i) => `<button type="button" data-op="${k}" style="--c:${c};--i:${i}"><span>${ic}</span>${n}</button>`).join('')}</div>
+      <p class="ag-ayuda">La imagen y la ficha aparecen en esta diapositiva: luego puedes moverlas y cambiarles el tamaño.</p></div>`;
+    el.appendChild(p);
+    ['keydown', 'keyup', 'keypress'].forEach(t => p.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') p.remove(); }));
+    p.addEventListener('pointerdown', e => e.stopPropagation());
+    p.addEventListener('click', e => { e.stopPropagation(); if (e.target === p || e.target.closest('[data-no]')) return p.remove();
+      const b = e.target.closest('[data-op]'); if (!b) return; p.remove(); agregarParte(b.dataset.op); });
+  }
+  function agregarParte(k) {
+    if (k === 'sl') { D.s.splice(D.i + 1, 0, nueva()); return ir(D.i + 1); }
+    if (k === 'imgx') return el.querySelector('input[data-f="img"]').click();
+    if (k === 'ficha') return el.querySelector('input[data-f="ficha"]').click();
+    const op = { moli: DICE[k], c: PLANT[k] && PLANT[k][2], pose: k === 'quiz' ? 'flags' : 'wave' };
+    if (k === 'ini') {
+      const p = pop('👋 Inicio de clase', `<label>Pregunta 1</label><input name="q1" maxlength="140" placeholder="Escribe tu pregunta…"><label>Pregunta 2</label><input name="q2" maxlength="140" placeholder="Escribe tu pregunta…">
+        <label>Pregunta 3</label><input name="q3" maxlength="140" placeholder="Escribe tu pregunta…"><button type="button" class="reco">✨ Usar preguntas recomendadas</button>`, f => {
+        const q = [f.q1, f.q2, f.q3].map(i => i.value.trim()).filter(Boolean); if (!q.length) return '⚠️ Escribe al menos una pregunta (o usa las recomendadas).';
+        diapoSesion('ini', [{ id: uid(), t: 'txt', x: 5, y: 16, w: 90, h: 8, fs: 2.4, c: PLANT.ini[2], b: 1, al: 'left', txt: '🔗 Conectamos con la clase anterior' },
+          ...q.map((t, i) => tarjeta({ x: 5, y: 26 + i * 23, w: 90, h: 19, fs: 2.8, b: 1, va: 'center', txt: (i + 1) + '.  ' + t }, 'ini'))]);
+      }, op);
+      p.querySelector('.reco').onclick = () => { const f = p.querySelector('form'), R = ['¿Qué hicimos la clase anterior?', '¿Cómo lo hicimos?', '¿Qué podríamos mejorar de la sesión anterior para esta clase?'];
+        [f.q1, f.q2, f.q3].forEach((i, n) => { i.value = R[n]; i.animate([{ background: '#fce7f3' }, { background: '#fff' }], { duration: 700, delay: n * 120 }); }); };
+      return;
+    }
+    if (k === 'quiz') return pop('🚩 Preguntas gamificadas', [1, 2].map(n => `<div class="gq"><label>Pregunta ${n}${n === 2 ? ' (opcional)' : ''}</label><input name="p${n}" maxlength="140" placeholder="Ej.: ¿Las plantas fabrican su propio alimento?">
+        <div class="ab"><input name="a${n}" maxlength="60" placeholder="A: Verdadero"><input name="b${n}" maxlength="60" placeholder="B: Falso"></div>
+        <div class="ok">✅ La correcta es: <label><input type="radio" name="ok${n}" value="a" checked> A</label><label><input type="radio" name="ok${n}" value="b"> B</label></div></div>`).join(''), f => {
+      const q = [1, 2].map(n => ({ p: f['p' + n].value.trim(), a: f['a' + n].value.trim() || 'Verdadero', b: f['b' + n].value.trim() || 'Falso', ok: f['ok' + n].value })).filter(x => x.p);
+      if (!q.length) return '⚠️ Escribe al menos la pregunta 1.';
+      diapoSesion('quiz', q);
+    }, op);
+    if (k === 'meta') return pop('🎯 Meta y criterios', `<label>Meta de la sesión</label><textarea name="m" rows="2" maxlength="220" placeholder="Ej.: Explicar cómo los seres vivos se adaptan a su ambiente."></textarea>
+      <label>Criterios de evaluación (uno por línea)</label><textarea name="c" rows="4" maxlength="500" placeholder="Identifica las características…&#10;Explica con sus palabras…&#10;Da un ejemplo de…"></textarea>`, f => {
+      const m = f.m.value.trim(); if (!m) return '⚠️ Escribe la meta de la sesión.';
+      diapoSesion('meta', [
+        tarjeta({ x: 5, y: 17, w: 90, h: 22, fs: 2.9, b: 1, c: '#1e3a8a', va: 'center', txt: '🎯 ' + m }, 'meta'),
+        { id: uid(), t: 'txt', x: 5, y: 42, w: 90, h: 7, fs: 2.5, c: PLANT.meta[2], b: 1, al: 'left', txt: '✅ Criterios de evaluación' },
+        tarjeta({ x: 5, y: 50, w: 90, h: 45, fs: 2.4, txt: lineas(f.c.value, '✔  ') || '✔  Escribe aquí los criterios' }, 'meta')]);
+    }, op);
+    if (k === 'acu') return pop('🤝 Acuerdos de convivencia', `<label>Acuerdos (uno por línea)</label><textarea name="a" rows="6" maxlength="600">Levanto la mano para hablar
+Escucho con respeto a mis compañeros
+Cuido los materiales y mi aula
+Ayudo y trabajo en equipo</textarea>`, f => {
+      const a = lineas(f.a.value, '✔  '); if (!a) return '⚠️ Escribe al menos un acuerdo.';
+      diapoSesion('acu', [tarjeta({ x: 8, y: 19, w: 84, h: 75, fs: 3, va: 'center', txt: a }, 'acu')]);
+    }, op);
+    if (k === 'ind' || k === 'col') return pop(PLANT[k][0] + ' ' + (k === 'ind' ? 'Actividad individual' : 'Actividad colaborativa'), `<label>Título de la actividad</label><input name="t" maxlength="90" placeholder="Ej.: Clasificamos los seres vivos">
+      <label>¿De qué trata? (explica la actividad)</label><textarea name="d" rows="5" maxlength="700" placeholder="Ej.: Observa las imágenes y agrupa los seres vivos según…"></textarea>
+      <label>Imagen (opcional)</label><input type="file" name="i" accept="image/*">`, f => {
+      const t = f.t.value.trim(), dsc = f.d.value.trim(), file = f.i.files[0]; if (!t) return '⚠️ Escribe el título de la actividad.';
+      const arma = img => { const w = img ? 56 : 90, els = [
+          { id: uid(), t: 'txt', x: 5, y: 16, w, h: 12, fs: 3.4, c: PLANT[k][2], b: 1, al: 'left', txt: t },
+          tarjeta({ x: 5, y: 30, w, h: 64, fs: 2.4, txt: dsc || 'Explica aquí la actividad (doble clic para escribir).' }, k)];
+        if (img) els.push({ id: uid(), t: 'img', src: img.src, x: 64, y: 17, w: 32, h: 77 });
+        diapoSesion(k, els); };
+      if (file) imgDatos(file).then(arma).catch(e => { toast('⚠️ ' + e.message, 4); arma(null); }); else arma(null);
+    }, op);
+    if (k === 'exit') return pop('🎟️ Exit ticket', `<label>Preguntas (una por línea)</label><textarea name="q" rows="5" maxlength="600">¿Qué aprendí hoy?
+¿Qué parte me costó más?
+¿Cómo usaría lo aprendido en mi vida?</textarea>`, f => {
+      const q = lineas(f.q.value, i => (i + 1) + '.  '); if (!q) return '⚠️ Escribe al menos una pregunta.';
+      diapoSesion('exit', [{ id: uid(), t: 'txt', x: 5, y: 16, w: 90, h: 8, fs: 2.4, c: PLANT.exit[2], b: 1, al: 'left', txt: '🚪 Responde antes de salir del aula' },
+        tarjeta({ x: 5, y: 26, w: 90, h: 68, fs: 3, va: 'center', txt: q }, 'exit')]);
+    }, op);
+    if (k === 'refl') return pop('💭 Reflexión final', `<label>Preguntas para reflexionar (una por línea)</label><textarea name="q" rows="5" maxlength="600">¿Qué aprendí hoy?
+¿Qué fue lo más difícil y cómo lo resolví?
+¿Para qué me sirve lo que aprendí?</textarea>`, f => {
+      const q = lineas(f.q.value, '💭  '); if (!q) return '⚠️ Escribe al menos una pregunta.';
+      diapoSesion('refl', [tarjeta({ x: 8, y: 19, w: 84, h: 75, fs: 3, va: 'center', txt: q }, 'refl')]);
+    }, op);
+  }
+  // 🚩 juego A/B: Molí con banderitas (izquierda = A, derecha = B); el docente muestra la respuesta y Molí celebra
+  function juegoAB(s) {
+    const Q = s.quiz, box = document.createElement('div'); box.className = 'pq'; let i = 0;
+    const confeti = () => { const c = document.createElement('div'); c.className = 'pq-confeti';
+      c.innerHTML = Array.from({ length: 40 }, () => `<i style="left:${Math.random() * 100}%;background:${['#fde047', '#f472b6', '#60a5fa', '#34d399', '#f87171', '#a78bfa'][Math.random() * 6 | 0]};animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random()}s"></i>`).join('');
+      box.appendChild(c); setTimeout(() => c.remove(), 3200); };
+    const ver = () => {
+      const q = Q[i];
+      if (!q) { box.innerHTML = `<div class="pq-tag">🚩 PREGUNTAS GAMIFICADAS</div><div class="pq-fin">¡Excelente trabajo! 🎉<br>Continuamos con la clase 🚀</div><div class="pq-moli" style="width:22%;margin-top:2%">${moliSVG('cheer')}</div>`; confeti(); return; }
+      box.classList.remove('rev');
+      box.innerHTML = `<div class="pq-tag">🚩 PREGUNTA ${i + 1} DE ${Q.length}</div><div class="pq-preg">${esc(q.p)}</div>
+        <div class="pq-row"><div class="pq-op a"><b>A</b><span>${esc(q.a)}</span><small>✋ Mano izquierda</small></div>
+          <div class="pq-moli">${moliSVG('flags')}<div class="pq-say">Levanta la mano <b>izquierda</b> si crees que es <b style="color:#dc2626">A</b>, o la <b>derecha</b> si es <b style="color:#2563eb">B</b> 🙋</div></div>
+          <div class="pq-op b"><b>B</b><span>${esc(q.b)}</span><small>Mano derecha ✋</small></div></div>
+        <div class="pq-ctl"><button type="button" data-q="rev">👀 Mostrar respuesta</button><button type="button" data-q="next" hidden>${i + 1 < Q.length ? 'Siguiente pregunta ➜' : '¡Terminamos! ➜'}</button></div>`;
+    };
+    ['pointerdown', 'dblclick'].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+    box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-q]'); if (!b) return;
+      if (b.dataset.q === 'rev') { const q = Q[i]; box.classList.add('rev'); box.querySelector('.pq-op.' + q.ok).classList.add('win');
+        box.querySelector('.pq-moli').innerHTML = moliSVG('cheer') + `<div class="pq-say">¡Era la <b style="color:${q.ok === 'a' ? '#dc2626' : '#2563eb'}">${q.ok.toUpperCase()}</b>! 🎉 ¿Acertaste?</div>`;
+        b.hidden = true; box.querySelector('[data-q="next"]').hidden = false; confeti(); }
+      else { i++; ver(); } });
+    ver(); return box;
+  }
+  function leerFicha(file) {                                           // 📄 ficha: foto/imagen o PDF, aparece en la diapositiva actual
+    if (/^image\//.test(file.type)) return imgDatos(file, 1600).then(r => { const ww = Math.max(25, Math.min(60, (r.w / r.h) * 56.25 * 0.9)); agregar({ t: 'img', src: r.src, x: (100 - ww) / 2, y: 6, w: ww, h: Math.min(88, ww * (r.h / r.w) * 16 / 9) }); }).catch(e => toast('⚠️ ' + e.message, 4));
+    if (file.type !== 'application/pdf') return toast('⚠️ La ficha tiene que ser una imagen o un PDF', 4);
+    if (file.size > 2.5 * 1024 * 1024) return toast('⚠️ El PDF pesa mucho (máximo 2,5 MB). Puedes subir una foto de la ficha.', 6);
+    const r = new FileReader(); r.onload = () => { agregar({ t: 'pdf', src: r.result, x: 22, y: 4, w: 56, h: 92 }); toast('📄 Ficha agregada: muévela o cambia su tamaño desde la esquina', 4); }; r.readAsDataURL(file);
   }
   // ---------------------------------------------------------------
   //  🎨 CANVA: la persona entra con SU cuenta (p. ej. "Continuar con Google"), elige un diseño
@@ -3993,6 +4311,7 @@ const Pres = (() => {
       els.push({ id: uid(), t: 'vid', k: m.k, src: m.src, x: t ? 9 : 5, y: t ? 18 : 5, w: t ? 82 : 90, h: t ? 78 : 90 });
       diapoNueva(els); toast('▶️ Video agregado' + (t ? ': «' + t + '»' : ''), 3);
     });
+    if (a === 'add') return menuAgregar();
     if (a === 'canva') return canvaDisenos();
     if (a === 'cved') return canvaEditar();
     if (a === 'cvup') return canvaActualizar();
@@ -4008,17 +4327,17 @@ const Pres = (() => {
   const onFs = () => { if (el) setTimeout(() => { ajustar(); pintar(); ajustar(); }, 60); };
   function montar(h) {
     cerrar(); host = h;
-    host.innerHTML = `<div class="pr${DOCENTE ? '' : ' alumno'}"><div class="pr-tb"><button data-a="sl">➕ Diapositiva</button><button data-a="yt" class="ytb">▶️ YouTube</button><button data-a="canva" class="cvb">🎨 Canva</button><button data-a="cved" class="cvb cvx" hidden>✏️ Editar en Canva</button><button data-a="cvup" class="cvx" hidden>🔄 Actualizar</button>
-      <span class="sp"></span><button data-a="dsl" title="Quitar esta diapositiva">🗑️ Diap.</button><button class="go" data-a="play">▶ Presentar</button></div>
+    host.innerHTML = `<div class="pr${DOCENTE ? '' : ' alumno'}"><div class="pr-tb"><button data-a="add" class="addb">➕ Agregar</button><button data-a="yt" class="ytb">▶️ YouTube</button><button data-a="canva" class="cvb">🎨 Canva</button><button data-a="cved" class="cvb cvx" hidden>✏️ Editar en Canva</button><button data-a="cvup" class="cvx" hidden>🔄 Actualizar</button>
+      <span class="sp"></span><button data-a="del" title="Quitar lo que está seleccionado (imagen, ficha o texto)">✖ Quitar</button><button data-a="dsl" title="Quitar esta diapositiva">🗑️ Diap.</button><button class="go" data-a="play">▶ Presentar</button></div>
       <div class="pr-main"><div class="pr-rail"></div><div class="pr-area"><div class="pr-stage"></div></div></div>
       <div class="pr-nav"><button data-cv="-1" aria-label="Anterior">‹</button><span class="pr-n"></span><button data-cv="1" aria-label="Siguiente">›</button><button data-a="fsc" class="fsc" title="Pantalla completa (opcional)" aria-label="Pantalla completa">⛶</button></div>
-      <input type="file" data-f="img" accept="image/*" hidden><input type="file" data-f="vid" accept="video/*" hidden></div>`;
+      <input type="file" data-f="img" accept="image/*" hidden><input type="file" data-f="ficha" accept="image/*,application/pdf" hidden><input type="file" data-f="vid" accept="video/*" hidden></div>`;
     el = host.firstChild; stage = el.querySelector('.pr-stage'); sel = null;
     ['keydown', 'keyup', 'keypress'].forEach(t => el.addEventListener(t, e => { if (e.target.isContentEditable) e.stopPropagation(); }));
     el.addEventListener('click', e => { const b = e.target.closest('[data-a]'), c = e.target.closest('[data-cv]'), th = e.target.closest('[data-th]');
       if (b) { e.stopPropagation(); accion(b.dataset.a); } else if (c) { e.stopPropagation(); mover(+c.dataset.cv); } else if (th) { e.stopPropagation(); ir(+th.dataset.th); } else if (present && !e.target.closest('iframe,video')) { e.stopPropagation(); mover(e.clientX < innerWidth * 0.25 ? -1 : 1); } });
     el.addEventListener('input', e => { const t = e.target; if (t.dataset.c === 'bg') { cur().bg = t.value; stage.style.background = t.value; guardar(); } else if (t.dataset.c === 'tx') { const x = sx(); if (x && x.t === 'txt') { x.c = t.value; pintar(); ajustar(); guardar(); } } });
-    el.addEventListener('change', e => { const t = e.target; if (!t.dataset.f) return; if (t.dataset.f === 'img' && t.files[0]) leerImagen(t.files[0]); if (t.dataset.f === 'vid' && t.files[0]) { agregar({ t: 'vid', k: 'mp4', src: URL.createObjectURL(t.files[0]), x: 10, y: 8, w: 80, h: 84, tmp: 1 }); toast('🎬 Los videos de archivo duran hasta cerrar la página. Para que queden guardados usa un enlace.', 5); } t.value = ''; });
+    el.addEventListener('change', e => { const t = e.target; if (!t.dataset.f) return; if (t.dataset.f === 'img' && t.files[0]) leerImagen(t.files[0]); if (t.dataset.f === 'ficha' && t.files[0]) leerFicha(t.files[0]); if (t.dataset.f === 'vid' && t.files[0]) { agregar({ t: 'vid', k: 'mp4', src: URL.createObjectURL(t.files[0]), x: 10, y: 8, w: 80, h: 84, tmp: 1 }); toast('🎬 Los videos de archivo duran hasta cerrar la página. Para que queden guardados usa un enlace.', 5); } t.value = ''; });
     // arrastrar y cambiar de tamaño
     let g = null;
     stage.addEventListener('pointerdown', e => { if (present || !DOCENTE) return; const d = e.target.closest('.pr-e'); if (!d) { if (sel) { sel = null; pintar(); ajustar(); } return; }
@@ -4207,6 +4526,67 @@ const moli = crearMoli(THREE, { renderer }); moliScene.add(moli.root);
 const MSC = 0.24;                                                     // tamaño de Molí en el aula (≈ 47 cm)
 moli.root.scale.setScalar(MSC);
 const moliFloor = moli.root.children.find((c, i) => i > 0 && c.isGroup);   // su aro de luz (va en el piso o la mesa que tiene debajo)
+// ===================================================================
+//  🤖 EL MISMO MOLÍ 3D en el menú, los formularios, las diapositivas y el juego A/B: una copia del modelo del aula
+//  se dibuja en su propio estudio y se pinta en cada "ventanita" (.moli3d-slot). Poses: wave (saluda), flags (banderitas A y B), cheer (celebra)
+// ===================================================================
+const MoliMini = (() => {
+  const W = 320, H = 380; let r = null, sc, cam, m, flagA, flagB, pose = 'wave', last = 0, next = 0, raf = 0, ultimo = null;
+  const slots = new Set(), hp = new THREE.Vector3();
+  function bandera(letra, col) {                                       // palito + tela con la letra, siempre derecha (sigue a la mano)
+    const g = new THREE.Group(), c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d');
+    x.fillStyle = col; x.fillRect(0, 0, 128, 96); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, 128, 20);
+    x.fillStyle = '#fff'; x.font = '900 70px "Trebuchet MS", system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(letra, 64, 52);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.6 })); pole.position.y = 1.0; g.add(pole);
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.86, 8, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide }));
+    cloth.position.set(letra === 'A' ? -0.6 : 0.6, 1.62, 0); g.add(cloth); g.userData.cloth = cloth; g.visible = false; return g;
+  }
+  function init() {
+    r = new THREE.WebGLRenderer({ alpha: true, antialias: true }); r.setPixelRatio(1); r.setSize(W * 1.5, H * 1.5, false); r.setClearColor(0x000000, 0);
+    sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xfffdf8, 0x7f8ba3, 0.75));
+    const k = new THREE.DirectionalLight(0xfff8ee, 0.95); k.position.set(-2, 4, 5); sc.add(k);
+    const rim = new THREE.DirectionalLight(0x9fd6ff, 0.6); rim.position.set(3, 2, -4); sc.add(rim);
+    m = crearMoli(THREE, { renderer: r }); sc.add(m.root);
+    const piso = m.root.children.find((c, i) => i > 0 && c.isGroup); if (piso) piso.visible = false;   // sin el aro de luz del piso
+    const box = new THREE.Box3().setFromObject(m.root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 100);
+    const d = (s.y * 1.55) / 2 / Math.tan(THREE.MathUtils.degToRad(15)); cam.position.set(c.x, c.y + s.y * 0.08, c.z + d); cam.lookAt(c.x, c.y + s.y * 0.08, c.z);
+    flagA = bandera('A', '#ef4444'); flagB = bandera('B', '#2563eb'); [flagA, flagB].forEach(f => { f.scale.setScalar(s.y * 0.26); sc.add(f); });
+  }
+  function ponerPose(p) {
+    if (!m) return; pose = p; next = 0;
+    m.brazo(-1, p === 'flags'); m.brazo(1, p === 'flags'); m.palma(null);
+    m.expr(p === 'cheer' || p === 'wave' ? 'feliz' : 'normal');
+    flagA.visible = flagB.visible = p === 'flags';
+  }
+  function loop(now) {
+    raf = 0;
+    for (const s of slots) if (!s.isConnected) slots.delete(s);
+    if (!slots.size) { ultimo = null; return; }
+    const dt = Math.min(0.05, (now - (last || now)) / 1000), t = now / 1000; last = now;
+    if (t > next) {                                                    // cada tanto hace su gesto
+      if (pose === 'wave') { m.accion('saludar'); next = t + 2.6; }
+      else if (pose === 'cheer') { m.accion(Math.random() < 0.5 ? 'girar' : 'saltar'); next = t + 1.4; }
+      else if (pose === 'flags') { m.accion('asentir'); next = t + 3.2; }
+    }
+    m.mirar(cam.position); m.update(t, dt, 0);
+    if (pose === 'flags') [[flagA, '-1'], [flagB, 1]].forEach(([f, lado], i) => {
+      m.root.updateMatrixWorld(true); m.manos[lado].getWorldPosition(hp); f.position.copy(hp);
+      f.rotation.z = Math.sin(t * 3 + i * 2) * 0.12; f.userData.cloth.rotation.y = Math.sin(t * 6 + i) * 0.35; });
+    r.render(sc, cam);
+    for (const s of slots) { const cv = s.firstChild; if (!cv) continue; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(r.domElement, 0, 0, cv.width, cv.height); }
+    raf = requestAnimationFrame(loop);
+  }
+  function llenar(s) {                                                 // pone el lienzo dentro de la ventanita
+    if (s.firstChild) return; if (!r) init();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'moli3d'; s.appendChild(cv); slots.add(s);
+    if (s !== ultimo) { ultimo = s; ponerPose(s.dataset.pose || 'wave'); }
+    if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+  }
+  new MutationObserver(() => document.querySelectorAll('.moli3d-slot').forEach(llenar)).observe(document.body, { childList: true, subtree: true });
+  return { pose: ponerPose };
+})();
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const MO = { pos: new THREE.Vector3(R6B.cx + 3.4, R6B.y0 + 2.3, R6B.cz + 3.6), vel: new THREE.Vector3(), target: new THREE.Vector3(), ground: R6B.y0, yaw: -1.2, mov: 0, flying: false, trip: 0 };
 MO.target.copy(MO.pos);
