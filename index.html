@@ -126,7 +126,7 @@
   #intro .in-card.doc { background: linear-gradient(180deg, #fff, #ffedd5); } #intro .in-card.doc b { color: #c2410c; }
   #intro .in-card.est { background: linear-gradient(180deg, #fff, #dbeafe); } #intro .in-card.est b { color: #1d4ed8; }
   #intro .in-serie { width: min(90vw, 360px); background: #fff; color: #1e293b; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 0 rgba(43,37,71,.9), 0 18px 34px rgba(0,0,0,.35); }
-  #intro .in-serie[hidden] { display: none; } #intro .in-serie b { font-size: 20px; color: #c2410c; } #intro .in-serie label { font-weight: 700; font-size: 14px; }
+  #intro .in-serie[hidden] { display: none; } #intro .in-serie b { font-size: 20px; color: #c2410c; } #intro .in-serie.est b { color: #1d4ed8; } #intro .in-serie label { font-weight: 700; font-size: 14px; }
   #intro .in-serie input { border: 2px solid #cbd5e1; border-radius: 12px; padding: 11px; font: 800 18px system-ui; text-align: center; letter-spacing: .08em; text-transform: uppercase; }
   #intro .in-serie input:focus { outline: none; border-color: #ff7a2f; } #intro .in-serie .er { margin: 0; min-height: 18px; color: #dc2626; font-size: 13px; font-weight: 700; }
   #intro .in-serie .r { display: flex; gap: 8px; justify-content: space-between; }
@@ -161,7 +161,7 @@
     <div class="in-hola"><b>¡Hola! Soy Molí 👋</b><span>¿Quién entra hoy al aula?</span></div>
     <div class="in-cards">
       <button type="button" class="in-card doc" data-rol="docente"><span class="ic">👩‍🏫</span><b>Docente</b><small>Prepara y presenta la clase</small></button>
-      <button type="button" class="in-card est" data-rol="estudiante"><span class="ic">🎒</span><b>Estudiante</b><small>Entra directo al aula</small></button>
+      <button type="button" class="in-card est" data-rol="estudiante"><span class="ic">🎒</span><b>Estudiante</b><small>Entra a ver la clase</small></button>
     </div>
     <form class="in-serie" hidden>
       <b>👩‍🏫 Docente</b>
@@ -3172,7 +3172,8 @@ const LOCKER_COLS = ['#4f8ff7', '#ff8a3d', '#3ccf7a', '#f4f7fb'];          // az
 const lockerColor = n => LOCKER_COLS[((n - 1) % 13 + Math.floor((n - 1) / 13) * 2) % 4];
 
 function corkTex(LL) {                                            // mural de corcho: carteles blancos con letras azules, chinches, cinta y stickers
-  const H = 420, W = Math.min(4096, Math.round(H * LL / 1.22)), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const H = 420, W = Math.round(H * LL / 1.22), S = Math.min(2, 4096 / W), c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S);
+  const g = c.getContext('2d'); g.scale(S, S);                         // se dibuja al doble de resolución: las letras se leen nítidas
   const BL = '#1d4ed8', NV = '#1e3a8a', FONT = '"Trebuchet MS", system-ui, sans-serif';
   g.fillStyle = '#cf9a5c'; g.fillRect(0, 0, W, H);
   const CK = ['#b07338', '#e2ad6b', '#c2864a', '#f0c58b', '#9a6230', '#d79f5e', '#7d4c22'];
@@ -3195,44 +3196,30 @@ function corkTex(LL) {                                            // mural de co
   const pin = (x, y, col) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(x + 3, y + 5, 12, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, 12, 0, 6.3); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(x - 4, y - 4, 3.5, 0, 6.3); g.fill(); };
   const tape = (x, y, rot, col) => { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = 0.78; g.fillStyle = col; g.fillRect(-42, -13, 84, 26); g.globalAlpha = 1; g.restore(); };
   const star = (x, y, r, col) => { g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rk = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rk, y + Math.sin(a) * rk); } g.closePath(); g.fill(); g.stroke(); };
-  // al centro: el título y la hoja de la unidad
-  const cw = Math.min(W * 0.42, 1100), cx = (W - cw) / 2;
-  const CC = window.CORCHO;
-  const AC = CC.col || BL;                                             // color del área elegida (Matemática azul, Ciencia verde…)
-  card(cx, 30, cw, 360, 0.008, (x, y, w) => {
-    const L = x + 40, M = w - 80; g.textAlign = 'left';
-    g.fillStyle = AC; fit(CC.head, M, 38); g.fillText(CC.head, L, y + 50);   // el nombre del área va dentro de la hoja, con su color
-    g.fillStyle = NV; fit(CC.l1, M, 34); g.fillText(CC.l1, L, y + 106);
-    g.fillStyle = AC; fit(CC.unidad, M, 42); g.fillText(CC.unidad, L, y + 158);
-    g.fillStyle = NV; fit(CC.l2, M, 34); g.fillText(CC.l2, L, y + 214);
-    g.strokeStyle = AC + '44'; g.lineWidth = 3; [262, 304].forEach(yy => { g.beginPath(); g.moveTo(L, y + yy); g.lineTo(L + M, y + yy); g.stroke(); });
-    if (CC.prop) { let fs = 30, ln = []; do { g.font = '600 ' + fs + 'px ' + FONT; ln = []; let l = ''; String(CC.prop).split(/\s+/).forEach(wd => { const t2 = l ? l + ' ' + wd : wd; if (g.measureText(t2).width > M && l) { ln.push(l); l = wd; } else l = t2; }); if (l) ln.push(l); fs -= 2; } while (ln.length > 2 && fs > 14);
-      g.fillStyle = '#334155'; ln.slice(0, 2).forEach((t2, k) => g.fillText(t2, L, y + 246 + k * 42)); }
-  }, AC);
-  pin(cx + cw * 0.5, 34, '#ef4444');
-  tape(cx + 14, 42, -0.62, '#fda4af'); tape(cx + cw - 14, 42, 0.62, '#86efac');
-  // a los lados: normas del aula y el método científico
-  const sw = Math.min((W - cw) / 2 - 80, 560);
-  if (sw > 220) {
-    const lx = cx - sw - 46, rx = cx + cw + 46;
-    card(lx, 44, sw, 330, -0.035, (x, y, w) => {
-      g.textAlign = 'center'; g.fillStyle = BL; fit(CC.normasT, w - 60, 40); g.fillText(CC.normasT, 0, y + 54);
-      g.textAlign = 'left'; g.fillStyle = NV;
-      CC.normas.slice(0, 4).forEach((t, k) => { fit(t, w - 70, 32, '600'); g.fillText(t, x + 34, y + 116 + k * 54); });
-    });
-    pin(lx + sw / 2, 56, '#22c55e');
-    card(rx, 36, sw, 344, 0.03, (x, y, w) => {
-      g.textAlign = 'center'; g.fillStyle = BL; fit(CC.cientT, w - 60, 40); g.fillText(CC.cientT, 0, y + 54);
-      CC.pasos.slice(0, 4).forEach((t, k) => {
-        const yy = y + 118 + k * 56;
-        g.fillStyle = ['#4f8ff7', '#ff8a3d', '#3ccf7a', '#a855f7'][k]; g.beginPath(); g.arc(x + 56, yy, 21, 0, 6.3); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
-        g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 24px ' + FONT; g.fillText(String(k + 1), x + 56, yy + 1);
-        g.fillStyle = NV; g.textAlign = 'left'; fit(t, w - 120, 32, '600'); g.fillText(t, x + 92, yy);
-      });
-    });
-    tape(rx + sw / 2, 40, 0.06, '#fde68a');
-  }
-  star(52, 70, 26, '#fde047'); star(W - 56, 64, 22, '#f9a8d4'); star(W - 70, 352, 28, '#93c5fd'); star(60, 350, 22, '#86efac');
+  // las 5 áreas a la vez, una hoja por área con su borde de color: nombre, unidad y propósito
+  const CC = window.CORCHO, MG = 34, GAP = 22, n = AREAS.length, cw = (W - 2 * MG - (n - 1) * GAP) / n;
+  const envolver = (txt, max, fs, min, lines, wt) => {               // parte el texto en renglones; achica la letra hasta que quepa
+    let ln = []; do { g.font = wt + ' ' + fs + 'px ' + FONT; ln = []; let l = '';
+      String(txt).split(/\s+/).filter(Boolean).forEach(wd => { const t2 = l ? l + ' ' + wd : wd; if (g.measureText(t2).width > max && l) { ln.push(l); l = wd; } else l = t2; });
+      if (l) ln.push(l); fs -= 1; } while (ln.length > lines && fs > min);
+    if (ln.length > lines) { ln = ln.slice(0, lines); ln[lines - 1] += '…'; } return { ln, fs: fs + 1 };
+  };
+  AREAS.forEach(([k, ic, nombre, col], i) => {
+    const d = CC.areas[k] || { u: '', p: '' }, x0 = MG + i * (cw + GAP), rot = [-0.012, 0.01, -0.008, 0.012, -0.01][i];
+    card(x0, 26, cw, 368, rot, (x, y, w) => {
+      const L = x + 26, M = w - 52;
+      g.textAlign = 'center'; g.fillStyle = col; fit(ic + ' ' + nombre, M, 34); g.fillText(ic + ' ' + nombre, 0, y + 46);
+      g.fillStyle = '#94a3b8'; g.font = 'bold 18px ' + FONT; g.fillText(CC.grado || '', 0, y + 74);
+      g.textAlign = 'left'; g.fillStyle = NV; g.font = 'bold 21px ' + FONT; g.fillText('La unidad a trabajar es:', L, y + 108);
+      if (d.u) { const r = envolver(d.u, M, 26, 15, 2, 'bold'); g.fillStyle = col; r.ln.forEach((t2, q) => g.fillText(t2, L, y + 140 + q * (r.fs + 6))); }
+      else { g.strokeStyle = col + '44'; g.lineWidth = 3; [146, 176].forEach(yy => { g.beginPath(); g.moveTo(L, y + yy); g.lineTo(L + M, y + yy); g.stroke(); }); }
+      g.fillStyle = NV; g.font = 'bold 21px ' + FONT; g.fillText('El propósito de la unidad es:', L, y + 214);
+      if (d.p) { const r = envolver(d.p, M, 22, 13, 4, '600'); g.fillStyle = '#334155'; r.ln.forEach((t2, q) => g.fillText(t2, L, y + 246 + q * (r.fs + 7))); }
+      else { g.strokeStyle = col + '44'; g.lineWidth = 3; [252, 282, 312].forEach(yy => { g.beginPath(); g.moveTo(L, y + yy); g.lineTo(L + M, y + yy); g.stroke(); }); }
+    }, col);
+    pin(x0 + cw / 2, 32, col);
+  });
+  tape(MG + 10, 34, -0.62, '#fda4af'); tape(W - MG - 10, 34, 0.62, '#86efac');
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 }
 
@@ -3290,7 +3277,7 @@ function furnish(kind, cx, cz, rot, fy, w, d, door, role, rname) {
       { const [cx2, cz2] = P(Wc / 2 - T - 0.045, Dp / 2 - T); cork.position.set(cx2, fy + 2.2, cz2); cork.rotation.y = pl.rotation.y; scene.add(cork); window.CORK = { mesh: cork, LL }; cork.userData.dyn = true; }
       boxAt(Wc / 2 - T - 0.01, Dp / 2 - T, 1.56, 0.02, 1.3, LL + 0.1, 0xb7793f, false);   // (el corcho va 2,5 cm delante: sin parpadeo)                        // marco de madera
       SALON6[rname] = { plane: pl, LL, fy, x: lx, z: lz, ax: [Math.cos(th), -Math.sin(th)], nrm: [Math.sin(th), Math.cos(th)], rot: th };
-      F6.corcho = { look: new THREE.Vector3(cork.position.x, fy + 2.1, cork.position.z), from: new THREE.Vector3(cork.position.x + Math.sin(th) * 3.0, fy + 1.8, cork.position.z + Math.cos(th) * 3.0) }; }
+      F6.corcho = { look: new THREE.Vector3(cork.position.x, fy + 2.1, cork.position.z), from: new THREE.Vector3(cork.position.x + Math.sin(th) * 3.0, fy + 1.8, cork.position.z + Math.cos(th) * 3.0), fitW: LL * 1.04, fitH: 1.5, moliXY: [[0.66, -0.62], [-0.66, -0.62], [0.7, -0.5]] }; }   // Molí abajo, sin tapar las hojas del corcho
     // mesa del profesor: junto a la pizarra, pegada a la pared del fondo
     { const du = -(Wc / 2 - T) + 1.05, ds = Dp - 2 * T - 1.0;
       boxAt(du, ds, 0, 0.68, 0.72, 1.2, 0xc98a4b, true);                                 // cuerpo de la mesa
@@ -4133,13 +4120,19 @@ const STOPS = [
     async leave() { const sc = this.obj.userData.screen.material.color, c0 = sc.clone(), c1 = new THREE.Color(0x0b1220); await shrink(this.obj.userData.screen); await tween(300, k => sc.copy(c0).lerp(c1, k));
       const h = this.obj.userData.hinge; await tween(650, k => { h.rotation.x = LID_OPEN + (LID_CLOSED - LID_OPEN) * k; }, inCubic); } },   // se apaga y se cierra
   { name: '📌 Corcho', title: 'Corcho',  ...FOCUS.corcho,
-    async enter() { document.getElementById('corchoEd').classList.add('on'); document.getElementById('corchoAreas').classList.add('on'); corchoChips(); },
+    async enter() { document.getElementById('corchoEd').classList.add('on'); },   // el corcho ya muestra las 5 áreas a la vez
     async leave() { document.getElementById('corchoEd').classList.remove('on'); document.getElementById('corchoAreas').classList.remove('on'); document.getElementById('corchoPanel').classList.remove('on'); } }
 ];
 const TOUR = { started: false, i: 0, busy: false, q: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0, zoom: 0 };
 const portrait = () => innerWidth < innerHeight;
 const R6B = ROOMINFO['6B'], inRoom = v => { v.x = Math.min(R6B.cx + 3.6, Math.max(R6B.cx - 3.6, v.x)); v.z = Math.min(R6B.cz + 4.1, Math.max(R6B.cz - 4.1, v.z)); return v; };
-const fromOf = st => inRoom(portrait() ? st.look.clone().lerp(st.from, st.pf || 1.55) : st.from.clone());   // en celular parado la cámara se aleja un poco (sin salirse del salón)
+const fromOf = st => {
+  if (st.fitW) {                                                      // el corcho entero tiene que entrar en la pantalla: la cámara se aleja lo justo
+    const d = st.from.clone().sub(st.look), t = Math.tan(THREE.MathUtils.degToRad((portrait() ? 70 : 55) / 2)), asp = innerWidth / innerHeight;
+    d.setLength(Math.max(d.length(), st.fitW / 2 / (t * asp), (st.fitH || 0) / 2 / t)); return inRoom(st.look.clone().add(d));
+  }
+  return inRoom(portrait() ? st.look.clone().lerp(st.from, st.pf || 1.55) : st.from.clone());   // en celular parado la cámara se aleja un poco (sin salirse del salón)
+};
 let baseFov = 55;
 function setFov() { baseFov = portrait() ? 70 : 55; camera.fov = baseFov; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', () => { setFov(); renderer.setSize(innerWidth, innerHeight); if (!TOUR.busy) TOUR.pos.copy(fromOf(STOPS[TOUR.i])); if (sheet.style.display === 'block') place(bigRect(SHEETS[sheet.dataset.kind].ar, SHEETS[sheet.dataset.kind].big)); });
@@ -4228,7 +4221,7 @@ function spotFor(st) {
   tCam.position.copy(from); tCam.lookAt(st.look); tCam.updateMatrixWorld();
   const ray = (x, y) => { const d = tv.set(x, y, 0.5).unproject(tCam).sub(from).normalize().clone(); rc.set(from, d); rc.near = 0; rc.far = 4; const h = rc.intersectObjects(T, false)[0]; return [d, h ? h.distance : 4]; };
   let best = null, bestD = -1;
-  for (const [x, y] of [[0.58, -0.28], [0.6, 0.04], [-0.58, -0.28], [-0.6, 0.04], [0.35, 0.32]]) {
+  for (const [x, y] of (st.moliXY || [[0.58, -0.28], [0.6, 0.04], [-0.58, -0.28], [-0.6, 0.04], [0.35, 0.32]])) {   // (moliXY: sitios propios de una escena)
     const [d, h0] = ray(x, y), h = Math.min(h0, ray(x + 0.1, y)[1], ray(x - 0.1, y)[1], ray(x, y - 0.15)[1]);
     const D = Math.min(1.4, dist * 1.05, h - 0.3);
     if (D > bestD) { bestD = D; best = from.clone().addScaledVector(d, Math.max(0.6, D)); }
@@ -4301,7 +4294,8 @@ function moliEntra() { if (TOUR.i === 0 && !TOUR.busy) { const sp = spotCerca();
 //  👋 BIENVENIDA: pantalla de carga → Molí saluda → tarjeta DOCENTE (pide número de serie) o ESTUDIANTE (entra directo)
 //  Para cambiar el número de serie: pon aquí la huella SHA-256 del nuevo número (en MAYÚSCULAS). La de ahora es la de «MOLI-2026».
 // ===================================================================
-const SERIES_DOCENTE = ['c2a418405ca12ed9e24563adb28724f882c95deb0d4319c5531d0d981321a1c6'];
+const SERIES_DOCENTE = ['c2a418405ca12ed9e24563adb28724f882c95deb0d4319c5531d0d981321a1c6'];      // «MOLI-2026»
+const SERIES_ESTUDIANTE = ['07567bf431558772c753b6a47eb3eac38915dc22accb8c6e0a7cf8b5fa4d9d6f'];   // «ESTUDIANTE-2026»
 const INTRO = document.getElementById('intro'), introBar = INTRO.querySelector('.in-bar i');
 let introPct = 0; const introT = setInterval(() => { introPct += (90 - introPct) * 0.05; introBar.style.width = introPct + '%'; }, 60);
 function introListo() {
@@ -4319,14 +4313,16 @@ const huella = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256
 (() => {
   const cards = INTRO.querySelector('.in-cards'), form = INTRO.querySelector('.in-serie'), er = form.querySelector('.er'), inp = form.s;
   ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup'].forEach(t => INTRO.addEventListener(t, e => e.stopPropagation()));
+  let rol = 'docente';                                                 // los dos piden su número de serie
   cards.addEventListener('click', e => { const c = e.target.closest('[data-rol]'); if (!c) return;
-    if (c.dataset.rol === 'estudiante') return entrar(false);
+    rol = c.dataset.rol; const doc = rol === 'docente';
+    form.querySelector('b').textContent = doc ? '👩‍🏫 Docente' : '🎒 Estudiante'; form.classList.toggle('est', !doc);
     cards.hidden = true; cards.style.display = 'none'; form.hidden = false; er.textContent = ''; inp.value = ''; setTimeout(() => inp.focus(), 50); });
   form.querySelector('[data-back]').addEventListener('click', () => { form.hidden = true; cards.hidden = false; cards.style.display = ''; });
   form.addEventListener('submit', async e => { e.preventDefault();
     const v = inp.value.trim().toUpperCase().replace(/\s+/g, ''); if (!v) { er.textContent = 'Escribe tu número de serie.'; return; }
-    let ok = false; try { ok = SERIES_DOCENTE.includes(await huella(v)); } catch (x) { er.textContent = 'Abre el aula desde su página web (https) para entrar como docente.'; return; }
-    if (ok) entrar(true); else { er.textContent = '❌ Ese número de serie no es válido.'; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); inp.select(); }
+    let ok = false; try { ok = (rol === 'docente' ? SERIES_DOCENTE : SERIES_ESTUDIANTE).includes(await huella(v)); } catch (x) { er.textContent = 'Abre el aula desde su página web (https) para entrar.'; return; }
+    if (ok) entrar(rol === 'docente'); else { er.textContent = '❌ Ese número de serie no es válido.'; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); inp.select(); }
   });
 })();
 
@@ -4415,11 +4411,11 @@ function corchoChips() {                                             // botones 
       <div class="cp-area" style="--c:${a[3]}"><h3>${a[1]} ${a[2]}</h3>
         <label>La unidad a trabajar es:</label><input name="u" maxlength="80" placeholder="Ej.: Conocemos los seres vivos de nuestra región" value="${esc(d.u)}">
         <label>El propósito de la unidad es:</label><textarea name="p" maxlength="260" rows="3" placeholder="Ej.: Que los estudiantes expliquen cómo se adaptan los seres vivos…">${esc(d.p)}</textarea></div>
-      <p class="cp-ayuda">El corcho mostrará el área que tengas elegida al guardar.</p>
+      <p class="cp-ayuda">Puedes llenar las 5 áreas antes de guardar: el corcho las muestra todas a la vez.</p>
       <div class="cp-r"><button type="button" data-x>Cancelar</button><button type="submit" class="ok">💾 Guardar</button></div></form>`;
     const f = panel.querySelector('form');
     f.u.addEventListener('input', () => d.u = f.u.value); f.p.addEventListener('input', () => d.p = f.p.value); f.g.addEventListener('input', () => borr.grado = f.g.value);
-    f.addEventListener('submit', e => { e.preventDefault(); const C = window.CORCHO; C.areas = borr.areas; C.grado = borr.grado.trim() || '6° GRADO'; C.area = sel; panel.classList.remove('on'); corchoRedibujar(); toast('📌 Corcho actualizado: ' + a[2], 3); });
+    f.addEventListener('submit', e => { e.preventDefault(); const C = window.CORCHO; C.areas = borr.areas; C.grado = borr.grado.trim() || '6° GRADO'; C.area = sel; panel.classList.remove('on'); corchoRedibujar(); toast('📌 Corcho actualizado', 3); });
     setTimeout(() => f.u.focus(), 40);
   }
   panel.addEventListener('click', e => { e.stopPropagation();
