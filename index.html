@@ -3653,6 +3653,7 @@ const Pres = (() => {
     const dr = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{20,})/); if (dr) return { k: 'if', src: `https://drive.google.com/file/d/${dr[1]}/preview` };
     const vi = u.match(/vimeo\.com\/(?:video\/)?(\d{6,})/); if (vi) return { k: 'if', src: `https://player.vimeo.com/video/${vi[1]}` };
     if (/^https:\/\/\S+\.(mp4|webm|ogg)(\?\S*)?$/i.test(u)) return { k: 'mp4', src: u };
+    const cv = u.match(/canva\.com\/design\/([\w-]+)(?:\/([\w-]+))?\/(?:view|edit|watch)/); if (cv) return { k: 'if', src: `https://www.canva.com/design/${cv[1]}/${cv[2] ? cv[2] + '/' : ''}view?embed` };
     return null;
   }
   const cur = () => D.s[D.i];
@@ -3675,7 +3676,18 @@ const Pres = (() => {
   .pr-nav button{width:38px;height:38px;border-radius:50%;border:2px solid #2b2547;background:#ffb15c;font:900 18px system-ui;cursor:pointer}.pr-nav button:disabled{opacity:.35}.pr-nav span{font:800 14px system-ui;min-width:70px;text-align:center}
   .pr.play .pr-tb,.pr.play .pr-rail{display:none}.pr.play{background:#000}.pr.play .pr-area{padding:0}.pr.play .pr-nav{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));border:0;opacity:0;transition:opacity .3s}.pr.play:hover .pr-nav{opacity:1}.pr.play .pr-nav span{color:#fff}
   .pr-pop{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.5)}.pr-pop form{background:#fff;border:3px solid #2b2547;border-radius:16px;padding:16px;width:min(92%,440px);display:flex;flex-direction:column;gap:8px;font:700 14px system-ui}
-  .pr-pop input{border:2px solid #cbd5e1;border-radius:10px;padding:9px;font:600 14px system-ui}.pr-pop .r{display:flex;gap:8px;justify-content:flex-end}.pr-pop button{border:2px solid #2b2547;border-radius:10px;padding:7px 14px;font:800 14px system-ui;cursor:pointer;background:#f8fafc}`;
+  .pr-pop input{border:2px solid #cbd5e1;border-radius:10px;padding:9px;font:600 14px system-ui}.pr-pop .r{display:flex;gap:8px;justify-content:flex-end}.pr-pop button{border:2px solid #2b2547;border-radius:10px;padding:7px 14px;font:800 14px system-ui;cursor:pointer;background:#f8fafc}
+  #sheet{overflow:clip}
+  .pr-tb .cvb{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff}
+  .cv-box{background:#fff;border:3px solid #2b2547;border-radius:16px;padding:16px;width:min(92%,460px);max-height:90%;display:flex;flex-direction:column;gap:8px;font:600 14px system-ui;color:#1e293b;box-sizing:border-box}
+  .cv-box.wide{width:min(96%,900px);height:90%}.cv-box ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.cv-box p{margin:0}.cv-box .er{color:#dc2626}.cv-box .mini{font-size:12px;color:#64748b}
+  .cv-box form{display:flex;flex-direction:column;gap:8px;border:0;padding:0;width:auto;border-radius:0}.cv-box .r{display:flex;gap:8px;justify-content:flex-end}.cv-box .ok{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff}.cv-box .big{padding:12px;font-size:16px}
+  .cv-hd{display:flex;gap:8px;align-items:center}.cv-hd b{flex:none}.cv-hd input{flex:1;min-width:60px}
+  .cv-grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start;padding:2px}
+  .pr-pop .cv-d{display:flex;flex-direction:column;gap:4px;padding:6px;text-align:left;font:700 12px system-ui;background:#f8fafc}.cv-d:hover{border-color:#7d2ae8}.cv-d:disabled{opacity:.5;cursor:wait}
+  .cv-d img,.cv-d i{width:100%;aspect-ratio:16/10;object-fit:contain;background:#e2e8f0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;font-style:normal}
+  .cv-d span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-d small{color:#64748b;font-weight:600}
+  .cv-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}`;
   document.head.appendChild(css);
   const U = () => stage.clientWidth / 100;                              // 1 % del ancho de la diapositiva en píxeles
   function dibujarEl(x) {
@@ -3691,6 +3703,7 @@ const Pres = (() => {
     s.el.forEach(x => stage.appendChild(dibujarEl(x)));
     if (!s.el.length && !present) stage.insertAdjacentHTML('beforeend', '<div class="pr-hint">Diapositiva en blanco<br>Usa los botones de arriba para agregar texto, imagen o video</div>');
     el.querySelector('.pr-n').textContent = (D.i + 1) + ' / ' + D.s.length;
+    el.querySelectorAll('.cvx').forEach(b => b.hidden = !(s.cv && CANVA_SERVIDOR));   // ✏️/🔄 sólo en diapositivas que vienen de Canva
     el.querySelectorAll('[data-cv]').forEach(b => { b.disabled = (+b.dataset.cv < 0 && D.i === 0) || (+b.dataset.cv > 0 && D.i === D.s.length - 1); });
     const rail = el.querySelector('.pr-rail'); rail.innerHTML = D.s.map((q, k) => { const t = q.el.find(z => z.t === 'txt'); return `<div class="pr-th${k === D.i ? ' on' : ''}" data-th="${k}" style="background:${q.bg}">${t ? esc(t.txt.slice(0, 40)) : ''}<b>${k + 1}</b></div>`; }).join('');
   }
@@ -3714,6 +3727,132 @@ const Pres = (() => {
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const png = /png|gif|webp/.test(file.type), src = c.toDataURL(png ? 'image/png' : 'image/jpeg', .85), w = Math.min(70, 70 * (im.width / im.height) / (16 / 9) * 1.0 || 50), ww = Math.max(20, Math.min(80, (c.width / c.height) * 56.25 * 0.8));
       agregar({ t: 'img', src, x: (100 - ww) / 2, y: 10, w: ww, h: ww * (c.height / c.width) * 16 / 9 }); }; im.src = r.result; }; r.readAsDataURL(file);
   }
+  // ---------------------------------------------------------------
+  //  🎨 CANVA: la persona entra con SU cuenta (p. ej. "Continuar con Google"), elige un diseño
+  //  y sus páginas llegan como diapositivas. Usa el servidor pequeño (servidor-canva/worker.js).
+  //  Si CANVA_SERVIDOR está vacío, queda el modo sencillo: pegar el enlace público del diseño.
+  // ---------------------------------------------------------------
+  const CANVA_SERVIDOR = '';                                           // ej.: 'https://moli-canva.TU-USUARIO.workers.dev'
+  const CKEY = 'aula-molly:canva';
+  const panelCanva = html => {                                        // ventanita encima del editor (no deja pasar teclas al aula 3D)
+    const p = document.createElement('div'); p.className = 'pr-pop cv'; p.innerHTML = `<div class="cv-box">${html}</div>`; el.appendChild(p);
+    ['keydown', 'keyup', 'keypress'].forEach(t => p.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') p.remove(); }));
+    p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('click', e => { e.stopPropagation(); if (e.target === p || e.target.closest('[data-cx]')) p.remove(); });
+    return p;
+  };
+  function canvaEnlace() {                                             // modo sencillo: abrir Canva aparte y pegar el enlace
+    const p = panelCanva(`<b>🎨 Diseño de Canva</b>
+      <ol><li><button type="button" data-open>Abrir Canva ↗</button> y entra con tu cuenta (Google, correo…)</li>
+      <li>En tu diseño: <b>Compartir → Ver enlace público</b> (o "Cualquiera con el enlace") y copia el enlace</li><li>Pégalo aquí:</li></ol>
+      <form><input name="u" placeholder="https://www.canva.com/design/…" inputmode="url"><p class="er"></p>
+      <div class="r"><button type="button" data-cx>Cancelar</button><button type="submit" class="ok">Agregar</button></div></form>`);
+    p.querySelector('[data-open]').onclick = () => window.open('https://www.canva.com/', '_blank', 'noopener');
+    const f = p.querySelector('form'); setTimeout(() => f.u.focus(), 40);
+    f.onsubmit = e => { e.preventDefault(); const m = medioDe(f.u.value);
+      if (!m || !/canva\.com/.test(m.src)) { p.querySelector('.er').textContent = '⚠️ Pega el enlace de un diseño de Canva (https://www.canva.com/design/…).'; return; }
+      agregar({ t: 'vid', k: 'if', src: m.src, x: 0, y: 0, w: 100, h: 100 }); p.remove(); toast('🎨 Diseño agregado. En ▶ Presentar se puede pasar de página dentro del diseño.', 4); };
+  }
+  let cvSesion = localStorage.getItem(CKEY) || '';
+  async function cvApi(path, init = {}) {                              // pedido al servidor con el "pase" de la persona
+    const r = await fetch(CANVA_SERVIDOR.replace(/\/$/, '') + path, { ...init, headers: { ...(init.headers || {}), authorization: 'Bearer ' + cvSesion, ...(init.body ? { 'content-type': 'application/json' } : {}) } });
+    const nuevo = r.headers.get('x-moli-session'); if (nuevo) { cvSesion = nuevo; localStorage.setItem(CKEY, nuevo); }
+    if (r.status === 401) { cvSesion = ''; localStorage.removeItem(CKEY); throw Object.assign(new Error('Vuelve a entrar a Canva'), { auth: true }); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ('Error ' + r.status)); }
+    return r;
+  }
+  function canvaEntrar(p) {                                            // ventanita oficial de Canva → vuelve con el pase
+    const srv = new URL(CANVA_SERVIDOR).origin;
+    const w = window.open(srv + '/login?origin=' + encodeURIComponent(location.origin), 'moli-canva', 'width=520,height=720');
+    if (!w) { toast('⚠️ El navegador bloqueó la ventanita. Permite ventanas emergentes para esta página.', 5); return; }
+    const onMsg = e => { if (e.origin !== srv || !e.data || e.data.type !== 'moli-canva') return; removeEventListener('message', onMsg);
+      if (e.data.error) { toast('⚠️ ' + e.data.error, 5); return; }
+      cvSesion = e.data.session; localStorage.setItem(CKEY, cvSesion); p.remove(); canvaDisenos(); };
+    addEventListener('message', onMsg);
+  }
+  function canvaDisenos() {
+    if (!CANVA_SERVIDOR) return canvaEnlace();
+    if (!cvSesion) {
+      const p = panelCanva(`<b>🎨 Mis diseños de Canva</b><p>Entra con tu cuenta de Canva (puedes usar <b>Continuar con Google</b>) y elige qué presentar en el aula.</p>
+        <button type="button" class="ok big" data-in>Entrar a mi Canva</button><p class="mini">Molí sólo puede <b>ver</b> tus diseños; no puede borrarlos ni cambiarlos.</p>
+        <div class="r"><button type="button" data-link>Pegar un enlace</button><button type="button" data-cx>Cancelar</button></div>`);
+      p.querySelector('[data-in]').onclick = () => canvaEntrar(p);
+      p.querySelector('[data-link]').onclick = () => { p.remove(); canvaEnlace(); };
+      return;
+    }
+    const p = panelCanva(`<div class="cv-hd"><b>🎨 Mis diseños de Canva</b><input type="search" placeholder="Buscar…"><button type="button" data-out>Salir</button><button type="button" data-cx>✕</button></div>
+      <div class="cv-grid"></div><div class="cv-ft"><span class="cv-st"></span><button type="button" data-more hidden>Cargar más</button></div>`);
+    p.querySelector('.cv-box').classList.add('wide');
+    const grid = p.querySelector('.cv-grid'), st = p.querySelector('.cv-st'), more = p.querySelector('[data-more]'), q = p.querySelector('input');
+    let cont = null, busy = false, qT = 0;
+    const cargar = async (reset) => {
+      if (busy) return; busy = true; if (reset) { grid.innerHTML = ''; cont = null; } st.textContent = 'Cargando…';
+      try {
+        const qs = new URLSearchParams(); if (cont) qs.set('continuation', cont); if (q.value.trim()) qs.set('query', q.value.trim());
+        const j = await (await cvApi('/api/designs?' + qs)).json(); cont = j.continuation;
+        grid.insertAdjacentHTML('beforeend', j.items.map(d => `<button type="button" class="cv-d" data-id="${esc(d.id)}" data-t="${esc(d.title)}">${d.thumb ? `<img alt="" loading="lazy" src="${esc(d.thumb)}">` : '<i>🎨</i>'}<span>${esc(d.title)}</span>${d.pages ? `<small>${d.pages} pág.</small>` : ''}</button>`).join(''));
+        st.textContent = grid.children.length ? '' : 'No hay diseños' + (q.value.trim() ? ' con ese nombre.' : '.'); more.hidden = !cont;
+      } catch (e) { st.textContent = '⚠️ ' + e.message; if (e.auth) { p.remove(); canvaDisenos(); } }
+      busy = false;
+    };
+    q.addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => cargar(true), 450); });
+    more.onclick = () => cargar(false);
+    p.querySelector('[data-out]').onclick = async () => { try { await cvApi('/api/logout', { method: 'POST' }); } catch (e) {} cvSesion = ''; localStorage.removeItem(CKEY); p.remove(); toast('👋 Saliste de Canva', 3); };
+    grid.addEventListener('click', e => { const b = e.target.closest('.cv-d'); if (b && !busy) canvaTraer(b.dataset.id, b.dataset.t, p, st); });
+    cargar(true);
+  }
+  const achicar = blob => new Promise((ok, no) => {                    // la página llega como imagen; se achica para que quepa en la memoria
+    const u = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Imagen dañada')); }; im.src = u;
+  });
+  async function canvaExportar(id, titulo, aviso) {                   // Canva exporta el diseño → una imagen por página
+    aviso('⏳ Canva está preparando «' + titulo + '»…');
+    const job = await (await cvApi('/api/export', { method: 'POST', body: JSON.stringify({ design_id: id }) })).json();
+    let s = job, t0 = Date.now();
+    while (s.status === 'in_progress') { if (Date.now() - t0 > 120000) throw new Error('Canva tardó demasiado. Intenta otra vez.'); await new Promise(r => setTimeout(r, 1500)); s = await (await cvApi('/api/export/' + job.id)).json(); }
+    if (s.status !== 'success') throw new Error(s.error || 'Canva no pudo exportar el diseño');
+    const imgs = [];
+    for (let n = 0; n < s.pages; n++) { aviso(`⬇️ Trayendo página ${n + 1} de ${s.pages}…`); imgs.push(await achicar(await (await cvApi(`/api/export/${job.id}/page/${n}`)).blob())); }
+    return imgs.map((src, n) => ({ bg: '#ffffff', cv: { id, t: titulo, n }, el: [{ id: uid(), t: 'img', src, x: 0, y: 0, w: 100, h: 100 }] }));   // cv: de qué diseño viene
+  }
+  async function canvaTraer(id, titulo, p, st) {                       // agregar un diseño nuevo a la presentación
+    p.querySelectorAll('.cv-d').forEach(b => b.disabled = true);
+    try {
+      const nuevas = await canvaExportar(id, titulo, t => st.textContent = t);
+      const vacia = D.s.length === 1 && !cur().el.length;              // si sólo hay una diapositiva en blanco, se reemplaza
+      D.s.splice(vacia ? 0 : D.i + 1, vacia ? 1 : 0, ...nuevas);
+      p.remove(); ir(vacia ? 0 : D.i + 1); toast(`🎨 «${titulo}»: ${nuevas.length} diapositiva${nuevas.length === 1 ? '' : 's'} agregada${nuevas.length === 1 ? '' : 's'}`, 4);
+    } catch (e) {
+      st.textContent = '⚠️ ' + e.message; p.querySelectorAll('.cv-d').forEach(b => b.disabled = false);
+      if (e.auth) { p.remove(); canvaDisenos(); }
+    }
+  }
+  async function canvaEditar() {                                       // ✏️ abrir este diseño en el Canva original (otra pestaña)
+    const c = cur().cv; if (!c) return;
+    const w = window.open('about:blank', '_blank');                   // se abre ya (si no, el navegador la bloquea) y luego se le pone la dirección
+    try {
+      const j = await (await cvApi('/api/design/' + encodeURIComponent(c.id))).json();
+      if (!j.edit) throw new Error('Canva no dio el enlace para editar');
+      if (w) { w.opener = null; w.location.href = j.edit; } else location.assign(j.edit);
+      toast('✏️ Edita en Canva y, al volver, pulsa 🔄 Actualizar para traer los cambios', 6);
+    } catch (e) {
+      if (w) w.close(); toast('⚠️ ' + e.message, 5); if (e.auth) canvaDisenos();
+    }
+  }
+  let cvOcupado = false;
+  async function canvaActualizar() {                                   // 🔄 volver a traer el diseño con los cambios hechos en Canva
+    const c = cur().cv; if (!c || cvOcupado) return; cvOcupado = true;
+    try {
+      const nuevas = await canvaExportar(c.id, c.t, t => toast(t, 3));
+      const idx = D.s.map((s, k) => s.cv && s.cv.id === c.id ? k : -1).filter(k => k >= 0);   // las diapositivas viejas de ese diseño
+      const desde = idx[0], pag = c.n || 0;
+      for (let k = idx.length - 1; k >= 0; k--) D.s.splice(idx[k], 1);
+      D.s.splice(desde, 0, ...nuevas);
+      ir(desde + Math.min(pag, nuevas.length - 1)); toast(`🔄 «${c.t}» actualizado (${nuevas.length} pág.)`, 4);
+    } catch (e) { toast('⚠️ ' + e.message, 5); if (e.auth) canvaDisenos(); }
+    cvOcupado = false;
+  }
   function accion(a) {
     if (a === 'sl') { D.s.splice(D.i + 1, 0, nueva()); return ir(D.i + 1); }
     if (a === 'dup') { D.s.splice(D.i + 1, 0, JSON.parse(JSON.stringify(cur(), (k, v) => k === 'id' ? uid() : v))); return ir(D.i + 1); }
@@ -3727,6 +3866,9 @@ const Pres = (() => {
     if (a === 'b') { const x = sx(); if (x && x.t === 'txt') { x.b = x.b ? 0 : 1; pintar(); ajustar(); guardar(); } return; }
     if (a === 'al') { const x = sx(); if (x && x.t === 'txt') { x.al = x.al === 'center' ? 'left' : x.al === 'left' ? 'right' : 'center'; pintar(); ajustar(); guardar(); } return; }
     if (a === 'play') return presentar();
+    if (a === 'canva') return canvaDisenos();
+    if (a === 'cved') return canvaEditar();
+    if (a === 'cvup') return canvaActualizar();
   }
   function presentar(on = !present) {
     present = on; el.classList.toggle('play', on); sel = null;
@@ -3736,7 +3878,7 @@ const Pres = (() => {
   const onFs = () => { if (present && !document.fullscreenElement) { present = false; if (el) { el.classList.remove('play'); pintar(); ajustar(); } } };
   function montar(h) {
     cerrar(); host = h;
-    host.innerHTML = `<div class="pr"><div class="pr-tb"><button data-a="sl">➕ Diapositiva</button><button data-a="txt">🅰 Texto</button><button data-a="img">🖼️ Imagen</button><button data-a="vid">🎬 Video</button><button data-a="vidf">📁 Video (archivo)</button>
+    host.innerHTML = `<div class="pr"><div class="pr-tb"><button data-a="sl">➕ Diapositiva</button><button data-a="txt">🅰 Texto</button><button data-a="img">🖼️ Imagen</button><button data-a="vid">🎬 Video</button><button data-a="vidf">📁 Video (archivo)</button><button data-a="canva" class="cvb">🎨 Canva</button><button data-a="cved" class="cvb cvx" hidden>✏️ Editar en Canva</button><button data-a="cvup" class="cvx" hidden>🔄 Actualizar</button>
       <span class="sp"></span><button data-a="fs-">A−</button><button data-a="fs+">A+</button><button data-a="b"><b>B</b></button><button data-a="al">⇔</button><input type="color" data-c="bg" title="Color de fondo" value="${cur().bg}"><input type="color" data-c="tx" title="Color del texto" value="#1e3a8a">
       <button data-a="del">🗑️</button><button data-a="dup">⧉</button><button data-a="dsl">🗑️ Diap.</button><button class="go" data-a="play">▶ Presentar</button></div>
       <div class="pr-main"><div class="pr-rail"></div><div class="pr-area"><div class="pr-stage"></div></div></div>
