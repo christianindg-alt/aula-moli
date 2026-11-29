@@ -79,6 +79,63 @@
   #rcPanel .rcc { width: min(92vw, 380px); background: #fff; border: 3px solid #2b2547; border-radius: 20px; padding: 16px; text-align: center; color: #1e293b; box-shadow: 0 8px 0 rgba(43,37,71,.25); } #rcPanel .rcc b { font-size: 20px; } #rcPanel .rcc p { margin: 8px 0; font-size: 14px; }
   #rcPanel .qr { width: 210px; margin: 6px auto; } #rcPanel .qr svg { width: 100%; height: auto; display: block; } #rcPanel input { width: 100%; box-sizing: border-box; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px; font: 600 12px system-ui; }
   #rcPanel button { border: 3px solid #2b2547; border-radius: 12px; background: #f8fafc; font: 900 14px "Trebuchet MS", system-ui; padding: 8px 14px; margin: 8px 4px 0; cursor: pointer; box-shadow: 0 3px 0 #2b2547; }
+  #fsBtn { position: fixed; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 62px); z-index: 24; border: 3px solid #2b2547; border-radius: 14px; background: #fff; color: #2b2547; font: 900 22px/1 system-ui; padding: 7px 11px; box-shadow: 0 4px 0 #2b2547; cursor: pointer; }
+  body.open #fsBtn { opacity: 0; pointer-events: none; } body.alumno #fsBtn { right: max(12px, env(safe-area-inset-right)); }
+  body.alumno #rcBtn, body.alumno #corchoEd { display: none !important; }
+  /* ---- corcho: botones de área + editor interno ---- */
+  #corchoAreas { position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 24; display: none; gap: 6px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 94vw; }
+  #corchoAreas.on { display: flex; } body.alumno #corchoAreas { top: 14px; }
+  #corchoAreas button { border: 3px solid var(--c); border-radius: 999px; padding: 6px 13px; font: 800 13px "Trebuchet MS", system-ui; cursor: pointer; background: rgba(255,255,255,.95); color: var(--c); box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+  #corchoAreas button.on { background: var(--c); color: #fff; }
+  #corchoPanel { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,.55); font-family: "Trebuchet MS", system-ui, sans-serif; }
+  #corchoPanel.on { display: flex; }
+  #corchoPanel .cp { width: min(94vw, 620px); max-height: 92vh; overflow: auto; box-sizing: border-box; background: #fff; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: #1e293b; box-shadow: 0 6px 0 rgba(43,37,71,.9), 0 20px 40px rgba(0,0,0,.35); }
+  #corchoPanel .cp-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } #corchoPanel .cp-hd b { font-size: 21px; color: #c2410c; }
+  #corchoPanel .cp-hd label { font-weight: 800; font-size: 13px; color: #475569; } #corchoPanel .cp-hd input { width: 110px; margin-left: 4px; }
+  #corchoPanel .cp-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  #corchoPanel .cp-tabs button { border: 3px solid var(--c); border-radius: 999px; padding: 6px 11px; font: 800 13px "Trebuchet MS", system-ui; cursor: pointer; background: #fff; color: var(--c); }
+  #corchoPanel .cp-tabs button.on { background: var(--c); color: #fff; } #corchoPanel .cp-tabs i { font-style: normal; }
+  #corchoPanel .cp-area { background: #fff; border: 5px solid var(--c); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  #corchoPanel h3 { margin: 0 0 2px; color: var(--c); font-size: 19px; } #corchoPanel label { font-weight: 800; font-size: 14px; color: #1e3a8a; }
+  #corchoPanel input, #corchoPanel textarea { border: 2px solid #cbd5e1; border-radius: 12px; padding: 9px 11px; font: 600 15px system-ui; resize: vertical; background: #fff; color: #1e293b; }
+  #corchoPanel input:focus, #corchoPanel textarea:focus { outline: none; border-color: #ff7a2f; }
+  #corchoPanel .cp-ayuda { margin: 0; font-size: 12px; color: #64748b; font-weight: 600; }
+  #corchoPanel .cp-r { display: flex; justify-content: flex-end; gap: 8px; }
+  #corchoPanel .cp-r button { border: 0; border-radius: 12px; padding: 10px 18px; font: 900 15px "Trebuchet MS", system-ui; cursor: pointer; background: #f1f5f9; color: #334155; }
+  #corchoPanel .cp-r .ok { background: linear-gradient(180deg, #ffb15c, #ff7a2f); color: #fff; box-shadow: 0 3px 0 #c2410c; }
+  body:not(.docente):not(.alumno) #fsBtn, body:not(.docente):not(.alumno) #rcBtn { display: none; }   /* durante la bienvenida */
+  /* ---- bienvenida: carga + Docente / Estudiante ---- */
+  #intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; font-family: "Trebuchet MS", system-ui, sans-serif; color: #fff;
+    background: radial-gradient(circle at 50% 35%, #4338ca, #1e1b4b 70%); transition: background .8s, opacity .6s; }
+  #intro.pick { background: linear-gradient(180deg, rgba(30,27,75,0) 30%, rgba(30,27,75,.55) 58%, rgba(30,27,75,.92)); align-items: flex-end; }
+  #intro.bye { opacity: 0; pointer-events: none; }
+  #intro .in-load { text-align: center; transition: opacity .4s; } #intro.pick .in-load { display: none; }
+  #intro .in-logo { font-size: 74px; animation: inFloat 1.6s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)); }
+  #intro h1 { margin: 6px 0 18px; font: 900 clamp(34px, 7vw, 64px)/1 "Trebuchet MS", system-ui; letter-spacing: .03em; text-shadow: 0 4px 0 #2b2547, 0 0 30px rgba(255,138,61,.6); }
+  #intro .in-bar { width: min(70vw, 340px); height: 14px; margin: 0 auto; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.3); }
+  #intro .in-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffb15c, #ff7a2f); transition: width .3s; }
+  #intro .in-load p { margin: 12px 0 0; font-weight: 700; opacity: .8; }
+  #intro .in-pick { display: none; flex-direction: column; align-items: center; gap: 16px; padding: 0 16px max(34px, env(safe-area-inset-bottom)); width: 100%; box-sizing: border-box; }
+  #intro.pick .in-pick { display: flex; animation: inUp .7s cubic-bezier(.2,.9,.3,1.2); }
+  #intro .in-hola { text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,.5); } #intro .in-hola b { display: block; font-size: clamp(24px, 4vw, 36px); font-weight: 900; } #intro .in-hola span { font-size: 17px; font-weight: 700; opacity: .9; }
+  #intro .in-cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  #intro .in-card { width: min(42vw, 230px); border: 0; border-radius: 22px; padding: 20px 14px 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1e293b; background: #fff; font-family: inherit;
+    box-shadow: 0 6px 0 rgba(43,37,71,.9), 0 18px 34px rgba(0,0,0,.35); transition: transform .18s, box-shadow .18s; }
+  #intro .in-card:hover { transform: translateY(-6px) rotate(-1deg); } #intro .in-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43,37,71,.9); }
+  #intro .in-card .ic { font-size: 50px; } #intro .in-card b { font-size: 24px; font-weight: 900; } #intro .in-card small { font-size: 13px; font-weight: 700; color: #64748b; }
+  #intro .in-card.doc { background: linear-gradient(180deg, #fff, #ffedd5); } #intro .in-card.doc b { color: #c2410c; }
+  #intro .in-card.est { background: linear-gradient(180deg, #fff, #dbeafe); } #intro .in-card.est b { color: #1d4ed8; }
+  #intro .in-serie { width: min(90vw, 360px); background: #fff; color: #1e293b; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 0 rgba(43,37,71,.9), 0 18px 34px rgba(0,0,0,.35); }
+  #intro .in-serie[hidden] { display: none; } #intro .in-serie b { font-size: 20px; color: #c2410c; } #intro .in-serie label { font-weight: 700; font-size: 14px; }
+  #intro .in-serie input { border: 2px solid #cbd5e1; border-radius: 12px; padding: 11px; font: 800 18px system-ui; text-align: center; letter-spacing: .08em; text-transform: uppercase; }
+  #intro .in-serie input:focus { outline: none; border-color: #ff7a2f; } #intro .in-serie .er { margin: 0; min-height: 18px; color: #dc2626; font-size: 13px; font-weight: 700; }
+  #intro .in-serie .r { display: flex; gap: 8px; justify-content: space-between; }
+  #intro .in-serie button { border: 0; border-radius: 12px; padding: 10px 16px; font: 900 15px "Trebuchet MS", system-ui; cursor: pointer; background: #f1f5f9; color: #334155; }
+  #intro .in-serie .ok { background: linear-gradient(180deg, #ffb15c, #ff7a2f); color: #fff; box-shadow: 0 3px 0 #c2410c; }
+  #intro .shake { animation: inShake .35s; }
+  @keyframes inFloat { 50% { transform: translateY(-12px) rotate(4deg); } }
+  @keyframes inUp { from { opacity: 0; transform: translateY(40px); } }
+  @keyframes inShake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
   #corchoEd { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 24; display: none; border: 3px solid #2b2547; border-radius: 999px; background: #fde68a; color: #422006; font: 900 15px "Trebuchet MS", system-ui; padding: 8px 18px; box-shadow: 0 4px 0 #2b2547; cursor: pointer; } #corchoEd.on { display: block; }
   #toast { z-index: 100; }
 </style>
@@ -90,6 +147,31 @@
 <div id="tourBar"><button id="prevBtn" aria-label="Anterior">◀</button><div id="stopName"><div id="dots"></div></div><button id="nextBtn" aria-label="Siguiente">▶</button></div>
 <button id="rcBtn" title="Control remoto con el celular" aria-label="Control remoto">📱</button>
 <button id="corchoEd" type="button">✏️ Editar corcho</button>
+<div id="corchoAreas"></div>
+<div id="corchoPanel"></div>
+<button id="fsBtn" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+<div id="intro">
+  <div class="in-load">
+    <div class="in-logo">🚀</div>
+    <h1>Aula de Molí</h1>
+    <div class="in-bar"><i></i></div>
+    <p>Preparando el aula…</p>
+  </div>
+  <div class="in-pick">
+    <div class="in-hola"><b>¡Hola! Soy Molí 👋</b><span>¿Quién entra hoy al aula?</span></div>
+    <div class="in-cards">
+      <button type="button" class="in-card doc" data-rol="docente"><span class="ic">👩‍🏫</span><b>Docente</b><small>Prepara y presenta la clase</small></button>
+      <button type="button" class="in-card est" data-rol="estudiante"><span class="ic">🎒</span><b>Estudiante</b><small>Entra directo al aula</small></button>
+    </div>
+    <form class="in-serie" hidden>
+      <b>👩‍🏫 Docente</b>
+      <label for="inSerie">Escribe tu número de serie</label>
+      <input id="inSerie" name="s" autocomplete="off" spellcheck="false" placeholder="Número de serie">
+      <p class="er"></p>
+      <div class="r"><button type="button" data-back>← Volver</button><button type="submit" class="ok">Entrar</button></div>
+    </form>
+  </div>
+</div>
 <div id="rcPanel"></div>
 <div id="rotate"><div class="ph">📱</div><b>Gira tu celular</b><span>El aula se ve en horizontal ↻</span></div>
 
@@ -3002,6 +3084,19 @@ function chair(x, z, ox, oz, yaw, fy, color = 0xff7a1a) { chairs.push({ x, z, ya
 // textos del corcho (se pueden cambiar con ✏️ en la escena del corcho; se guardan en este navegador)
 window.CORCHO = Object.assign({ head: '🔬 CIENCIA · 6° GRADO', l1: 'La unidad a trabajar es:', unidad: '', l2: 'El propósito de la unidad es:', prop: '',
   normasT: 'NORMAS DEL AULA', normas: ['✋ Levanto la mano', '🤝 Trabajo en equipo', '👂 Escucho a todos', '🧹 Cuido mi aula'], cientT: '¡SOMOS CIENTÍFICOS!', pasos: ['Observo', 'Me pregunto', 'Experimento', 'Concluyo'] }, LS.get('aula-molly:corcho', {}));
+// áreas del corcho: cada una con su unidad y su propósito; el corcho muestra el área elegida
+const AREAS = [['mat', '➗', 'MATEMÁTICA', '#2563eb'], ['cie', '🔬', 'CIENCIA', '#16a34a'], ['com', '📖', 'COMUNICACIÓN', '#dc2626'], ['dpcc', '🤝', 'DPCC', '#f97316'], ['ing', '💬', 'INGLÉS', '#7c3aed']];   // [clave, ícono, nombre, color del borde]
+(function () {
+  const C = window.CORCHO;
+  if (!C.areas) { C.areas = {}; C.areas.cie = { u: C.unidad || '', p: C.prop || '' }; }   // lo que ya estaba escrito pasa a Ciencia
+  AREAS.forEach(([k]) => { if (!C.areas[k]) C.areas[k] = { u: '', p: '' }; });
+  if (!C.areas[C.area]) C.area = 'cie'; if (!C.grado) C.grado = '6° GRADO';
+})();
+function corchoAplicar() {                                            // pasa el área elegida a los carteles del corcho
+  const C = window.CORCHO, a = AREAS.find(x => x[0] === C.area) || AREAS[1], d = C.areas[a[0]];
+  C.head = a[1] + ' ' + a[2] + ' · ' + C.grado; C.unidad = d.u; C.prop = d.p; C.col = a[3];
+}
+corchoAplicar();
 
 const ROCKET_PAL = [['#ef4444', '#2563eb'], ['#2563eb', '#facc15'], ['#facc15', '#ef4444'], ['#ef4444', '#facc15'], ['#2563eb', '#ef4444']];   // [punta, alas]
 function rocketFlatTex(n) {                                        // cohete de papel plano: cuerpo blanco, punta y alas de color, ventanita y "GRUPO n"
@@ -3090,11 +3185,11 @@ function corkTex(LL) {                                            // mural de co
   for (let i = 0; i < W * 0.6; i++) g.fillRect(Math.random() * W, Math.random() * H, 1.2, 1.2);   // poritos
   const vg = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(90,45,10,.28)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   const fit = (t, max, fs, wt = 'bold') => { do { g.font = wt + ' ' + fs + 'px ' + FONT; fs -= 2; } while (g.measureText(t).width > max && fs > 12); };
-  const card = (x, y, w, h, rot, fn) => {
+  const card = (x, y, w, h, rot, fn, col) => {                       // col: borde de color (el del área)
     g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot);
     g.fillStyle = 'rgba(70,35,10,.30)'; rrect(g, -w / 2 + 7, -h / 2 + 9, w, h, 16); g.fill();
-    g.fillStyle = '#ffffff'; rrect(g, -w / 2, -h / 2, w, h, 16); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-    g.strokeStyle = '#93c5fd'; g.lineWidth = 5; rrect(g, -w / 2 + 11, -h / 2 + 11, w - 22, h - 22, 10); g.stroke();
+    g.fillStyle = '#ffffff'; rrect(g, -w / 2, -h / 2, w, h, 16); g.fill(); g.strokeStyle = col || INK; g.lineWidth = col ? 10 : 3; g.stroke();
+    g.strokeStyle = col ? col + '55' : '#93c5fd'; g.lineWidth = 5; rrect(g, -w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 10); g.stroke();
     g.textBaseline = 'middle'; fn(-w / 2, -h / 2, w, h); g.restore();
   };
   const pin = (x, y, col) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(x + 3, y + 5, 12, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, 12, 0, 6.3); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(x - 4, y - 4, 3.5, 0, 6.3); g.fill(); };
@@ -3103,18 +3198,19 @@ function corkTex(LL) {                                            // mural de co
   // al centro: el título y la hoja de la unidad
   const cw = Math.min(W * 0.42, 1100), cx = (W - cw) / 2;
   const CC = window.CORCHO;
-  card(cx + cw * 0.17, 16, cw * 0.66, 82, -0.012, (x, y, w) => { g.textAlign = 'center'; g.fillStyle = BL; fit(CC.head, w - 40, 52); g.fillText(CC.head, 0, 3); });
-  pin(cx + cw * 0.21, 30, '#ef4444'); pin(cx + cw * 0.79, 28, '#3b82f6');
-  card(cx, 116, cw, 284, 0.008, (x, y, w) => {
-    const L = x + 38, M = w - 76; g.textAlign = 'left';
-    g.fillStyle = NV; fit(CC.l1, M, 36); g.fillText(CC.l1, L, y + 54);
-    g.fillStyle = BL; fit(CC.unidad, M, 42); g.fillText(CC.unidad, L, y + 108);
-    g.fillStyle = NV; fit(CC.l2, M, 36); g.fillText(CC.l2, L, y + 164);
-    g.strokeStyle = '#bfdbfe'; g.lineWidth = 3; [208, 248].forEach(yy => { g.beginPath(); g.moveTo(L, y + yy); g.lineTo(L + M, y + yy); g.stroke(); });
+  const AC = CC.col || BL;                                             // color del área elegida (Matemática azul, Ciencia verde…)
+  card(cx, 30, cw, 360, 0.008, (x, y, w) => {
+    const L = x + 40, M = w - 80; g.textAlign = 'left';
+    g.fillStyle = AC; fit(CC.head, M, 38); g.fillText(CC.head, L, y + 50);   // el nombre del área va dentro de la hoja, con su color
+    g.fillStyle = NV; fit(CC.l1, M, 34); g.fillText(CC.l1, L, y + 106);
+    g.fillStyle = AC; fit(CC.unidad, M, 42); g.fillText(CC.unidad, L, y + 158);
+    g.fillStyle = NV; fit(CC.l2, M, 34); g.fillText(CC.l2, L, y + 214);
+    g.strokeStyle = AC + '44'; g.lineWidth = 3; [262, 304].forEach(yy => { g.beginPath(); g.moveTo(L, y + yy); g.lineTo(L + M, y + yy); g.stroke(); });
     if (CC.prop) { let fs = 30, ln = []; do { g.font = '600 ' + fs + 'px ' + FONT; ln = []; let l = ''; String(CC.prop).split(/\s+/).forEach(wd => { const t2 = l ? l + ' ' + wd : wd; if (g.measureText(t2).width > M && l) { ln.push(l); l = wd; } else l = t2; }); if (l) ln.push(l); fs -= 2; } while (ln.length > 2 && fs > 14);
-      g.fillStyle = '#334155'; ln.slice(0, 2).forEach((t2, k) => g.fillText(t2, L, y + 192 + k * 40)); }
-  });
-  tape(cx + 14, 128, -0.62, '#fda4af'); tape(cx + cw - 14, 128, 0.62, '#86efac');
+      g.fillStyle = '#334155'; ln.slice(0, 2).forEach((t2, k) => g.fillText(t2, L, y + 246 + k * 42)); }
+  }, AC);
+  pin(cx + cw * 0.5, 34, '#ef4444');
+  tape(cx + 14, 42, -0.62, '#fda4af'); tape(cx + cw - 14, 42, 0.62, '#86efac');
   // a los lados: normas del aula y el método científico
   const sw = Math.min((W - cw) / 2 - 80, 560);
   if (sw > 220) {
@@ -3641,6 +3737,7 @@ let nLoop = 0;
 //  (YouTube, Drive, Vimeo, .mp4 o un archivo de la computadora). Se guarda en este navegador.
 //  Pres.montar(host) · Pres.cerrar() · Pres.presentando() · Pres.mover(±1)
 // ===================================================================
+let DOCENTE = false;                                                 // true al entrar como Docente (con número de serie); los estudiantes sólo ven
 const Pres = (() => {
   const KEY = 'aula-molly:presentacion', uid = () => Math.random().toString(36).slice(2, 9);
   const nueva = () => ({ bg: '#ffffff', el: [] });
@@ -3701,6 +3798,10 @@ const Pres = (() => {
   .pr.play.emb .pr-nav{top:0;bottom:auto;background:linear-gradient(rgba(0,0,0,.6),transparent)}
   .pr.emb .pr-e.v{outline:2px dashed #7d2ae8;outline-offset:2px}.pr.emb .pr-n{font-size:12px}
   .pr.emb .pr-e.v iframe{pointer-events:auto}                          /* las flechas del diseño de Canva se pueden usar también al editar */
+  .pr-tb .ytb,.pr-tb .ytb:hover{background:linear-gradient(180deg,#ff5a52,#e62117);color:#fff;box-shadow:0 3px 10px rgba(230,33,23,.3)}.pr-tb .ytb:hover{filter:brightness(1.08)}
+  .pr.alumno .pr-tb{display:none}.pr.alumno .pr-e iframe,.pr.alumno .pr-e video{pointer-events:auto}.pr.alumno .pr-e{cursor:default!important}
+  .pr-nav .fsc{background:#fff!important;color:#2b2547!important;box-shadow:inset 0 0 0 2px #cbd5e1!important;font-size:17px!important;margin-left:6px}
+  .pr-pop label{font-size:13px;color:#475569;margin-top:2px}
   .pr-tb .cvb,.pr-tb .cvb:hover{background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff;box-shadow:0 3px 10px rgba(125,42,232,.3)}.pr-tb .cvb:hover{filter:brightness(1.1)}
   .cv-box{background:#fff;border:3px solid #2b2547;border-radius:16px;padding:16px;width:min(92%,460px);max-height:90%;display:flex;flex-direction:column;gap:8px;font:600 14px system-ui;color:#1e293b;box-sizing:border-box}
   .cv-box.wide{width:min(96%,900px);height:90%}.cv-box ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.cv-box p{margin:0}.cv-box .er{color:#dc2626}.cv-box .mini{font-size:12px;color:#64748b}
@@ -3724,7 +3825,7 @@ const Pres = (() => {
   function pintar() {
     if (!el) return; const s = cur(); stage.style.background = s.bg; stage.innerHTML = '';
     s.el.forEach(x => stage.appendChild(dibujarEl(x)));
-    if (!s.el.length && !present) stage.insertAdjacentHTML('beforeend', '<div class="pr-hint">Diapositiva en blanco<br>Usa los botones de arriba para agregar texto, imagen o video</div>');
+    if (!s.el.length && !present) stage.insertAdjacentHTML('beforeend', DOCENTE ? '<div class="pr-hint">Diapositiva en blanco<br>Usa ▶️ YouTube o 🎨 Canva para agregar contenido</div>' : '<div class="pr-hint">Aquí verás lo que prepare tu docente 📽️</div>');
     el.querySelector('.pr-n').textContent = (D.i + 1) + ' / ' + D.s.length;
     el.querySelectorAll('.cvx').forEach(b => b.hidden = !(s.cv && CANVA_SERVIDOR));   // ✏️/🔄 sólo en diapositivas que vienen de Canva
     const emb = s.el.some(x => x.t === 'vid' && x.k === 'if' && /canva\.com/.test(x.src));   // un diseño de Canva pegado como enlace: trae sus propias páginas
@@ -3741,6 +3842,10 @@ const Pres = (() => {
   function ir(k) { if (k < 0 || k >= D.s.length) return false; D.i = k; sel = null; pintar(); ajustar(); guardar(); return true; }
   function mover(d) { return ir(D.i + d) || true; }
   function agregar(x) { x.id = uid(); cur().el.push(x); sel = x.id; pintar(); ajustar(); guardar(); }
+  function diapoNueva(els) {                                           // cada video o diseño va en su propia diapositiva (usa la actual si está en blanco)
+    if (!cur().el.length) { cur().el = els; sel = null; pintar(); ajustar(); guardar(); return; }
+    D.s.splice(D.i + 1, 0, { bg: '#ffffff', el: els }); ir(D.i + 1);
+  }
   const sx = () => cur().el.find(z => z.id === sel);
   function pop(titulo, campos, ok) {
     const p = document.createElement('div'); p.className = 'pr-pop'; p.innerHTML = `<form><b>${titulo}</b>${campos}<p class="er" style="margin:0;color:#dc2626"></p><div class="r"><button type="button" data-no>Cancelar</button><button type="submit" style="background:#9ad24d">Agregar</button></div></form>`;
@@ -3776,7 +3881,7 @@ const Pres = (() => {
     const f = p.querySelector('form'); setTimeout(() => f.u.focus(), 40);
     f.onsubmit = e => { e.preventDefault(); const m = medioDe(f.u.value);
       if (!m || !/canva\.com/.test(m.src)) { p.querySelector('.er').textContent = '⚠️ Pega el enlace de un diseño de Canva (https://www.canva.com/design/…).'; return; }
-      agregar({ t: 'vid', k: 'if', src: m.src, x: 0, y: 0, w: 100, h: 100 }); p.remove(); toast('🎨 Diseño agregado. En ▶ Presentar se puede pasar de página dentro del diseño.', 4); };
+      diapoNueva([{ id: uid(), t: 'vid', k: 'if', src: m.src, x: 0, y: 0, w: 100, h: 100 }]); p.remove(); toast('🎨 Diseño agregado. En ▶ Presentar se puede pasar de página dentro del diseño.', 4); };
   }
   let cvSesion = localStorage.getItem(CKEY) || '';
   async function cvApi(path, init = {}) {                              // pedido al servidor con el "pase" de la persona
@@ -3892,23 +3997,34 @@ const Pres = (() => {
     if (a === 'b') { const x = sx(); if (x && x.t === 'txt') { x.b = x.b ? 0 : 1; pintar(); ajustar(); guardar(); } return; }
     if (a === 'al') { const x = sx(); if (x && x.t === 'txt') { x.al = x.al === 'center' ? 'left' : x.al === 'left' ? 'right' : 'center'; pintar(); ajustar(); guardar(); } return; }
     if (a === 'play') return presentar();
+    if (a === 'fsc') return completaPres();
+    if (!DOCENTE) return;                                              // los estudiantes sólo ven y pasan las diapositivas
+    if (a === 'yt') return pop('▶️ Video de YouTube', '<label>Enlace del video</label><input name="u" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"><label>Título que se verá en la diapositiva</label><input name="t" maxlength="90" placeholder="Ej.: El ciclo del agua">', f => {
+      const m = medioDe(f.u.value); if (!m || /canva\.com/.test(m.src)) return '⚠️ Pega el enlace completo del video de YouTube (https://…).';
+      const t = f.t.value.trim(), els = [];
+      if (t) els.push({ id: uid(), t: 'txt', x: 4, y: 3, w: 92, h: 13, fs: 4.2, c: '#1e3a8a', b: 1, al: 'center', txt: t });
+      els.push({ id: uid(), t: 'vid', k: m.k, src: m.src, x: t ? 9 : 5, y: t ? 18 : 5, w: t ? 82 : 90, h: t ? 78 : 90 });
+      diapoNueva(els); toast('▶️ Video agregado' + (t ? ': «' + t + '»' : ''), 3);
+    });
     if (a === 'canva') return canvaDisenos();
     if (a === 'cved') return canvaEditar();
     if (a === 'cvup') return canvaActualizar();
   }
   function presentar(on = !present) {
     present = on; el.classList.toggle('play', on); sel = null;
-    if (on) { const f = el.requestFullscreen ? el.requestFullscreen() : null; if (f && f.catch) f.catch(() => {}); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    pintar(); setTimeout(() => { ajustar(); pintar(); ajustar(); }, 60);
+    pintar(); setTimeout(() => { ajustar(); pintar(); ajustar(); }, 60);   // ya no obliga a pantalla completa: para eso está el botón ⛶
   }
-  const onFs = () => { if (present && !document.fullscreenElement) { present = false; if (el) { el.classList.remove('play'); pintar(); ajustar(); } } };
+  function completaPres() {                                            // ⛶ pantalla completa sólo si el docente la pide
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  }
+  const onFs = () => { if (el) setTimeout(() => { ajustar(); pintar(); ajustar(); }, 60); };
   function montar(h) {
     cerrar(); host = h;
-    host.innerHTML = `<div class="pr"><div class="pr-tb"><button data-a="sl">➕ Diapositiva</button><button data-a="txt">🅰 Texto</button><button data-a="img">🖼️ Imagen</button><button data-a="vid">🎬 Video</button><button data-a="vidf">📁 Video (archivo)</button><button data-a="canva" class="cvb">🎨 Canva</button><button data-a="cved" class="cvb cvx" hidden>✏️ Editar en Canva</button><button data-a="cvup" class="cvx" hidden>🔄 Actualizar</button>
-      <span class="sp"></span><button data-a="fs-">A−</button><button data-a="fs+">A+</button><button data-a="b"><b>B</b></button><button data-a="al">⇔</button><input type="color" data-c="bg" title="Color de fondo" value="${cur().bg}"><input type="color" data-c="tx" title="Color del texto" value="#1e3a8a">
-      <button data-a="del">🗑️</button><button data-a="dup">⧉</button><button data-a="dsl">🗑️ Diap.</button><button class="go" data-a="play">▶ Presentar</button></div>
+    host.innerHTML = `<div class="pr${DOCENTE ? '' : ' alumno'}"><div class="pr-tb"><button data-a="sl">➕ Diapositiva</button><button data-a="yt" class="ytb">▶️ YouTube</button><button data-a="canva" class="cvb">🎨 Canva</button><button data-a="cved" class="cvb cvx" hidden>✏️ Editar en Canva</button><button data-a="cvup" class="cvx" hidden>🔄 Actualizar</button>
+      <span class="sp"></span><button data-a="dsl" title="Quitar esta diapositiva">🗑️ Diap.</button><button class="go" data-a="play">▶ Presentar</button></div>
       <div class="pr-main"><div class="pr-rail"></div><div class="pr-area"><div class="pr-stage"></div></div></div>
-      <div class="pr-nav"><button data-cv="-1" aria-label="Anterior">‹</button><span class="pr-n"></span><button data-cv="1" aria-label="Siguiente">›</button></div>
+      <div class="pr-nav"><button data-cv="-1" aria-label="Anterior">‹</button><span class="pr-n"></span><button data-cv="1" aria-label="Siguiente">›</button><button data-a="fsc" class="fsc" title="Pantalla completa (opcional)" aria-label="Pantalla completa">⛶</button></div>
       <input type="file" data-f="img" accept="image/*" hidden><input type="file" data-f="vid" accept="video/*" hidden></div>`;
     el = host.firstChild; stage = el.querySelector('.pr-stage'); sel = null;
     ['keydown', 'keyup', 'keypress'].forEach(t => el.addEventListener(t, e => { if (e.target.isContentEditable) e.stopPropagation(); }));
@@ -3918,14 +4034,14 @@ const Pres = (() => {
     el.addEventListener('change', e => { const t = e.target; if (!t.dataset.f) return; if (t.dataset.f === 'img' && t.files[0]) leerImagen(t.files[0]); if (t.dataset.f === 'vid' && t.files[0]) { agregar({ t: 'vid', k: 'mp4', src: URL.createObjectURL(t.files[0]), x: 10, y: 8, w: 80, h: 84, tmp: 1 }); toast('🎬 Los videos de archivo duran hasta cerrar la página. Para que queden guardados usa un enlace.', 5); } t.value = ''; });
     // arrastrar y cambiar de tamaño
     let g = null;
-    stage.addEventListener('pointerdown', e => { if (present) return; const d = e.target.closest('.pr-e'); if (!d) { if (sel) { sel = null; pintar(); ajustar(); } return; }
+    stage.addEventListener('pointerdown', e => { if (present || !DOCENTE) return; const d = e.target.closest('.pr-e'); if (!d) { if (sel) { sel = null; pintar(); ajustar(); } return; }
       if (d.isContentEditable) return; const x = cur().el.find(z => z.id === d.dataset.id); sel = x.id; stage.querySelectorAll('.pr-e').forEach(n => n.classList.toggle('sel', n === d));
       g = { x, d, mode: e.target.classList.contains('hd') ? 'r' : 'm', px: e.clientX, py: e.clientY, ox: x.x, oy: x.y, ow: x.w, oh: x.h, moved: false }; d.setPointerCapture(e.pointerId); e.preventDefault(); });
     stage.addEventListener('pointermove', e => { if (!g) return; const dx = (e.clientX - g.px) / stage.clientWidth * 100, dy = (e.clientY - g.py) / stage.clientHeight * 100; if (Math.abs(dx) + Math.abs(dy) > 0.3) g.moved = true;
       if (g.mode === 'm') { g.x.x = Math.max(-g.x.w + 5, Math.min(95, g.ox + dx)); g.x.y = Math.max(-g.x.h + 5, Math.min(95, g.oy + dy)); } else { g.x.w = Math.max(4, g.ow + dx); g.x.h = Math.max(4, g.oh + dy); }
       Object.assign(g.d.style, { left: g.x.x + '%', top: g.x.y + '%', width: g.x.w + '%', height: g.x.h + '%' }); });
     stage.addEventListener('pointerup', () => { if (g && g.moved) guardar(); g = null; });
-    stage.addEventListener('dblclick', e => { const d = e.target.closest('.pr-e.t'); if (!d || present) return; const x = cur().el.find(z => z.id === d.dataset.id);   // doble clic: escribir en el texto
+    stage.addEventListener('dblclick', e => { const d = e.target.closest('.pr-e.t'); if (!d || present || !DOCENTE) return; const x = cur().el.find(z => z.id === d.dataset.id);   // doble clic: escribir en el texto
       d.contentEditable = 'true'; d.focus(); const r = document.createRange(); r.selectNodeContents(d); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       d.addEventListener('blur', () => { d.contentEditable = 'false'; x.txt = d.innerText.replace(/\n$/, ''); guardar(); pintar(); ajustar(); }, { once: true }); });
     addEventListener('keydown', onKey, true); document.addEventListener('fullscreenchange', onFs);
@@ -4017,8 +4133,8 @@ const STOPS = [
     async leave() { const sc = this.obj.userData.screen.material.color, c0 = sc.clone(), c1 = new THREE.Color(0x0b1220); await shrink(this.obj.userData.screen); await tween(300, k => sc.copy(c0).lerp(c1, k));
       const h = this.obj.userData.hinge; await tween(650, k => { h.rotation.x = LID_OPEN + (LID_CLOSED - LID_OPEN) * k; }, inCubic); } },   // se apaga y se cierra
   { name: '📌 Corcho', title: 'Corcho',  ...FOCUS.corcho,
-    async enter() { document.getElementById('corchoEd').classList.add('on'); },
-    async leave() { document.getElementById('corchoEd').classList.remove('on'); } }
+    async enter() { document.getElementById('corchoEd').classList.add('on'); document.getElementById('corchoAreas').classList.add('on'); corchoChips(); },
+    async leave() { document.getElementById('corchoEd').classList.remove('on'); document.getElementById('corchoAreas').classList.remove('on'); document.getElementById('corchoPanel').classList.remove('on'); } }
 ];
 const TOUR = { started: false, i: 0, busy: false, q: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0, zoom: 0 };
 const portrait = () => innerWidth < innerHeight;
@@ -4063,15 +4179,14 @@ function tourFrame(t) {                                             // la cámar
   if (TOUR.roll) camera.rotateZ(TOUR.roll);
   const f = baseFov + TOUR.zoom + (TOUR.fa || 0); if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
 }
-setFov(); TOUR.pos.copy(fromOf(STOPS[0])); TOUR.look.copy(STOPS[0].look); showStop(); TOUR.started = true;
-document.getElementById('tourBar').style.display = 'flex';
-const completa = () => {                                              // pantalla completa (y horizontal en el celular) en cuanto se toca o hace clic: el navegador lo pide así
+setFov(); TOUR.pos.copy(fromOf(STOPS[0])); TOUR.look.copy(STOPS[0].look); showStop(); TOUR.started = false;   // se activa al elegir Docente o Estudiante
+const completa = () => {                                              // ⛶ pantalla completa (y horizontal en el celular) SÓLO cuando se aprieta su botón
   const de = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
-  if (fs || navigator.webdriver) return;
+  if (fs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
   const p = de.requestFullscreen ? de.requestFullscreen({ navigationUI: 'hide' }) : de.webkitRequestFullscreen ? de.webkitRequestFullscreen() : null;
   Promise.resolve(p).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
 };
-addEventListener('pointerdown', completa, true);
+document.getElementById('fsBtn').addEventListener('click', e => { e.stopPropagation(); completa(); });
 document.getElementById('prevBtn').addEventListener('click', e => { e.stopPropagation(); go(-1); });
 document.getElementById('nextBtn').addEventListener('click', e => { e.stopPropagation(); go(1); });
 // ◀ ▶ del teclado, del control remoto y del mando: si hay una presentación abierta pasan sus diapositivas; si no, cambian de escena
@@ -4173,13 +4288,47 @@ function tocarObjeto(e) {
 }
 renderer.domElement.addEventListener('pointerup', e => { if (!TOUR.started) return; if (tocarMoli(e)) return; tocarObjeto(e); });
 try { renderer.compile(scene, camera); renderer.compile(moliScene, camera); } catch (e) {}   // prepara todos los shaders al cargar: sin tirones cuando algo aparece por primera vez
-function arrancar() {                                                // empieza con «Mi aula» cuando ya se mueve fluido; Molí entra volando por la derecha
+function arrancar() {                                                // cuando el aula ya se mueve fluido: termina la carga y Molí entra volando a saludar
   const t0 = performance.now(); let n = 0, last = t0;
   const tick = (now) => { n = now - last < 90 ? n + 1 : 0; last = now;
-    if (n >= 4 || now - t0 > 4000) setTimeout(() => { if (TOUR.i === 0 && !TOUR.busy) { const sp = spotCerca(); MO.pos.copy(sp.entra); MO.target.copy(sp.entra); MO.vel.set(0, 0, 0); moliIr(STOPS[0], 1700, sp); showTitle(STOPS[0].title, 0); } }, 250);
+    if (n >= 4 || now - t0 > 4000) setTimeout(introListo, 250);
     else requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
+function moliEntra() { if (TOUR.i === 0 && !TOUR.busy) { const sp = spotCerca(); MO.pos.copy(sp.entra); MO.target.copy(sp.entra); MO.vel.set(0, 0, 0); moliIr(STOPS[0], 1700, sp); } }
+
+// ===================================================================
+//  👋 BIENVENIDA: pantalla de carga → Molí saluda → tarjeta DOCENTE (pide número de serie) o ESTUDIANTE (entra directo)
+//  Para cambiar el número de serie: pon aquí la huella SHA-256 del nuevo número (en MAYÚSCULAS). La de ahora es la de «MOLI-2026».
+// ===================================================================
+const SERIES_DOCENTE = ['c2a418405ca12ed9e24563adb28724f882c95deb0d4319c5531d0d981321a1c6'];
+const INTRO = document.getElementById('intro'), introBar = INTRO.querySelector('.in-bar i');
+let introPct = 0; const introT = setInterval(() => { introPct += (90 - introPct) * 0.05; introBar.style.width = introPct + '%'; }, 60);
+function introListo() {
+  clearInterval(introT); introBar.style.width = '100%';
+  setTimeout(() => { INTRO.classList.add('pick'); moliEntra(); }, 450);
+}
+function entrar(docente) {
+  DOCENTE = docente; document.body.classList.toggle('docente', docente); document.body.classList.toggle('alumno', !docente);
+  INTRO.classList.add('bye'); setTimeout(() => INTRO.remove(), 650);
+  TOUR.started = true; document.getElementById('tourBar').style.display = 'flex';
+  showTitle(STOPS[0].title, 0);
+  setTimeout(() => toast(docente ? '👩‍🏫 Modo docente: en el Proyector puedes agregar YouTube y Canva' : '🎒 ¡Bienvenido al aula!', 4), 1600);
+}
+const huella = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+(() => {
+  const cards = INTRO.querySelector('.in-cards'), form = INTRO.querySelector('.in-serie'), er = form.querySelector('.er'), inp = form.s;
+  ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup'].forEach(t => INTRO.addEventListener(t, e => e.stopPropagation()));
+  cards.addEventListener('click', e => { const c = e.target.closest('[data-rol]'); if (!c) return;
+    if (c.dataset.rol === 'estudiante') return entrar(false);
+    cards.hidden = true; cards.style.display = 'none'; form.hidden = false; er.textContent = ''; inp.value = ''; setTimeout(() => inp.focus(), 50); });
+  form.querySelector('[data-back]').addEventListener('click', () => { form.hidden = true; cards.hidden = false; cards.style.display = ''; });
+  form.addEventListener('submit', async e => { e.preventDefault();
+    const v = inp.value.trim().toUpperCase().replace(/\s+/g, ''); if (!v) { er.textContent = 'Escribe tu número de serie.'; return; }
+    let ok = false; try { ok = SERIES_DOCENTE.includes(await huella(v)); } catch (x) { er.textContent = 'Abre el aula desde su página web (https) para entrar como docente.'; return; }
+    if (ok) entrar(true); else { er.textContent = '❌ Ese número de serie no es válido.'; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); inp.select(); }
+  });
+})();
 
 // ===================================================================
 //  📱 CONTROL REMOTO + 🎮 MANDO + ✏️ CORCHO
@@ -4243,13 +4392,44 @@ const Remoto = (() => {
   addEventListener('gamepadconnected', e => toast('🎮 Mando conectado: ' + String(e.gamepad.id).slice(0, 40), 3));
 })();
 
-// ---------- ✏️ corcho: cambiar la unidad y el propósito ----------
-document.getElementById('corchoEd').addEventListener('click', e => {
-  e.stopPropagation(); const C = window.CORCHO;
-  const u = prompt('La unidad a trabajar es:', C.unidad || ''); if (u === null) return; const p = prompt('El propósito de la unidad es:', C.prop || ''); if (p === null) return;
-  C.unidad = u.slice(0, 80); C.prop = p.slice(0, 260); LS.set('aula-molly:corcho', { unidad: C.unidad, prop: C.prop });
+// ---------- ✏️ corcho: áreas (Matemática, Ciencia, Comunicación, DPCC, Inglés), cada una con su unidad y propósito ----------
+function corchoRedibujar() {
+  corchoAplicar(); const C = window.CORCHO;
+  LS.set('aula-molly:corcho', { areas: C.areas, area: C.area, grado: C.grado });
   const m = CORK.mesh.material, old = m.map; m.map = corkTex(CORK.LL); m.needsUpdate = true; if (old) old.dispose();
-});
+  corchoChips();
+}
+function corchoChips() {                                             // botones de área encima del corcho: todos pueden ver cada área
+  const bar = document.getElementById('corchoAreas'), C = window.CORCHO;
+  bar.innerHTML = AREAS.map(([k, ic, n, c]) => `<button type="button" data-k="${k}" style="--c:${c}" class="${k === C.area ? 'on' : ''}">${ic} ${n}</button>`).join('');
+}
+(function () {
+  const bar = document.getElementById('corchoAreas'), panel = document.getElementById('corchoPanel');
+  ['pointerdown', 'pointerup', 'keydown', 'keyup', 'keypress'].forEach(t => { bar.addEventListener(t, e => e.stopPropagation()); panel.addEventListener(t, e => e.stopPropagation()); });
+  bar.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-k]'); if (!b || b.dataset.k === window.CORCHO.area) return; window.CORCHO.area = b.dataset.k; corchoRedibujar(); });
+  let borr = null, sel = 'cie';                                        // borrador mientras se edita (no se guarda hasta «Guardar»)
+  function pintar() {
+    const d = borr.areas[sel], a = AREAS.find(x => x[0] === sel);
+    panel.innerHTML = `<form class="cp"><div class="cp-hd"><b>✏️ Editar corcho</b><label>Grado <input name="g" maxlength="20" value="${esc(borr.grado)}"></label></div>
+      <div class="cp-tabs">${AREAS.map(([k, ic, n, c]) => `<button type="button" data-t="${k}" style="--c:${c}" class="${k === sel ? 'on' : ''}">${ic} ${n}${borr.areas[k].u ? ' <i>✓</i>' : ''}</button>`).join('')}</div>
+      <div class="cp-area" style="--c:${a[3]}"><h3>${a[1]} ${a[2]}</h3>
+        <label>La unidad a trabajar es:</label><input name="u" maxlength="80" placeholder="Ej.: Conocemos los seres vivos de nuestra región" value="${esc(d.u)}">
+        <label>El propósito de la unidad es:</label><textarea name="p" maxlength="260" rows="3" placeholder="Ej.: Que los estudiantes expliquen cómo se adaptan los seres vivos…">${esc(d.p)}</textarea></div>
+      <p class="cp-ayuda">El corcho mostrará el área que tengas elegida al guardar.</p>
+      <div class="cp-r"><button type="button" data-x>Cancelar</button><button type="submit" class="ok">💾 Guardar</button></div></form>`;
+    const f = panel.querySelector('form');
+    f.u.addEventListener('input', () => d.u = f.u.value); f.p.addEventListener('input', () => d.p = f.p.value); f.g.addEventListener('input', () => borr.grado = f.g.value);
+    f.addEventListener('submit', e => { e.preventDefault(); const C = window.CORCHO; C.areas = borr.areas; C.grado = borr.grado.trim() || '6° GRADO'; C.area = sel; panel.classList.remove('on'); corchoRedibujar(); toast('📌 Corcho actualizado: ' + a[2], 3); });
+    setTimeout(() => f.u.focus(), 40);
+  }
+  panel.addEventListener('click', e => { e.stopPropagation();
+    if (e.target === panel || e.target.closest('[data-x]')) { panel.classList.remove('on'); return; }
+    const t = e.target.closest('[data-t]'); if (t) { sel = t.dataset.t; pintar(); } });
+  document.getElementById('corchoEd').addEventListener('click', e => {
+    e.stopPropagation(); if (!DOCENTE) return; const C = window.CORCHO;
+    borr = { grado: C.grado, areas: JSON.parse(JSON.stringify(C.areas)) }; sel = C.area; pintar(); panel.classList.add('on');
+  });
+})();
 
 
 function loop(now) {
